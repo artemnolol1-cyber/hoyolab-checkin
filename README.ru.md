@@ -1,5 +1,10 @@
 # HoYoLAB Auto Check-In
 
+[![Latest Release](https://img.shields.io/github/v/release/artemnolol1-cyber/hoyolab-checkin?style=flat-square)](https://github.com/artemnolol1-cyber/hoyolab-checkin/releases/latest)  
+[![Downloads](https://img.shields.io/github/downloads/artemnolol1-cyber/hoyolab-checkin/total?style=flat-square)](https://github.com/artemnolol1-cyber/hoyolab-checkin/releases)  
+[![License](https://img.shields.io/github/license/artemnolol1-cyber/hoyolab-checkin?style=flat-square)](LICENSE)  
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue?style=flat-square)
+
 [English](README.md) | **Русский**
 
 Браузерное расширение для автоматического ежедневного сбора наград в играх HoYoverse (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**), а также уведомлений о заполнении смолы/энергии и несделанных дейликах.
