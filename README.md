@@ -7,7 +7,7 @@
 
 **English** | [Русский](README.ru.md)
 
-A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**) and sends reminders when your resin/stamina is almost full or your dailies are not done.
+A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**, **Petit Planet**, **Tears of Themis**) and sends reminders when your resin/stamina is almost full or your dailies are not done.
 
 ## Screenshots
 
@@ -15,9 +15,11 @@ A browser extension that automatically collects the daily HoYoLAB check-in rewar
 
 ![HoYoLAB Auto Check-In extension interface](screenshots/extension-interface.png)
 
-### Telegram Notifications
+### Telegram and Discord Notifications
 
 ![Telegram notifications for resin, daily tasks, and connection testing](screenshots/telegram-notifications.png)
+
+Discord notifications are also supported.
 
 ## Download
 
@@ -44,7 +46,9 @@ Please do not post passwords, HoYoLAB cookies, Telegram bot tokens, Chat IDs, or
 1. Log in to **hoyolab.com** in the same browser.
 2. *(For resin and daily reminders)* Open your profile on **hoyolab.com** -> **Privacy settings** and make sure **Real-Time Notes** (Battle Chronicle) is enabled.
 3. Click the extension icon, choose your games and press **Save and check**.
-4. *(Optional, needed for resin and daily reminders)* Create a Telegram bot with `@BotFather`, get your ID from `@userinfobot`, paste both values into the extension and verify them with the **Test Telegram** button. Do not forget to open your bot in Telegram and press Start.
+4. *(Optional)* Configure one or both notification services:
+   - **Telegram:** create a bot with `@BotFather`, get your Chat ID from `@userinfobot`, enter both values and click **Test Telegram**. Open your bot in Telegram and press Start.
+   - **Discord:** create a webhook in your Discord server's channel settings, paste its URL into the extension and click **Test Discord**. Keep the webhook URL private.
 5. *(Optional)* Choose the interface language (English or Russian) in the popup. By default it follows your browser language.
 
 ### Notifications
@@ -54,13 +58,13 @@ The extension supports two types of notifications:
 **Browser notifications**
 - New check-in errors and other check-in issues.
 
-**Telegram notifications**
+**Telegram and Discord notifications**
 - New successful check-in results.
 - New check-in errors.
 - Resin or energy is almost full.
 - Daily tasks have not been completed.
 
-**Note:** Telegram notifications require a configured Telegram Bot Token and Chat ID. Resin/energy and daily task reminders are sent exclusively through Telegram and will not appear as browser notifications.
+Configure either service or both. Telegram requires a Bot Token and Chat ID; Discord requires a Webhook URL. The two services work independently. Resin/energy and daily task reminders are sent to the enabled messaging services, not as browser notifications.
 
 ## How it works
 * **Daily check-in:** the extension uses the login session of your browser (no need to copy cookies) and checks for rewards when the browser starts and then every hour. If the check fails because of the network (for example, your VPN or proxy is not up yet right after the PC starts), it retries after 5 minutes (up to 6 times in a row) and then goes back to the hourly schedule.
@@ -85,7 +89,7 @@ Replace the files in the folder with the new version, open `chrome://extensions/
 ## Good to know
 * **Unofficial project.** The author is not affiliated with HoYoverse / miHoYo / COGNOSPHERE. Game names belong to their owners.
 * **Account risk.** Automating actions may violate HoYoverse's rules. The extension sends the same requests as the check-in button on the website, but nobody can give guarantees. Use it at your own risk; the author takes no responsibility.
-* **What is sent where.** HoYoLAB cookies are read from your browser and used only for requests to `hoyolab.com`. The Telegram bot token and chat ID are stored locally in your browser (`chrome.storage`) and used only to send messages to `api.telegram.org`. The token is not encrypted, so protect your browser profile and do not share diagnostic exports containing extension storage. No data is sent to the extension author. The extension sends requests to HoYoverse services for check-ins and game data; when Telegram notifications are enabled, notification messages are also sent to Telegram (`api.telegram.org`). You can verify this in the source code, which is small.
+* **What is sent where.** HoYoLAB cookies are read from your browser and used only for requests to `hoyolab.com`. The Telegram bot token, chat ID, and Discord webhook URL are stored locally in your browser (`chrome.storage`) and used only to send messages to their respective services (`api.telegram.org` and `discord.com`). These values are not encrypted, so protect your browser profile and do not share diagnostic exports containing extension storage. No data is sent to the extension author. The extension sends requests to HoYoverse services for check-ins and game data; when messaging notifications are enabled, notification messages are sent to the enabled Telegram and/or Discord service. You can verify this in the source code, which is small.
 * **Unofficial API.** HoYoLAB may change its endpoints or parameters. Then the extension will stop working until it is updated.
 * **Install only from this repository.** The extension has access to cookies, so do not install copies or forks from untrusted sources.
 
