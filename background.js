@@ -56,6 +56,28 @@ const GAMES = {
     url: "https://sg-public-api.hoyolab.com/event/mani/sign",
     noteUrl: "",
     signGame: ""
+  },
+  petit: {
+    name: "Petit Planet",
+    actId: "e202611201450041",
+    url: "https://sg-act-public-api.hoyolab.com/event/luna/hyg/os/sign",
+    noteUrl: "",
+    signGame: "hyg",
+    clientType: "4",
+    langInQuery: true,
+    appVersion: "",
+    langInHeader: true
+  },
+  tot: {
+    name: "Tears of Themis",
+    actId: "e202202281857121",
+    url: "https://sg-act-public-api.hoyolab.com/event/luna/nxx/os/sign",
+    noteUrl: "",
+    signGame: "nxx",
+    clientType: "5",
+    langInBody: true,
+    appVersion: "",
+    langInHeader: false
   }
 };
 
@@ -237,18 +259,23 @@ async function runCheckin(force = false) {
     const headers = {
       "Content-Type": "application/json;charset=UTF-8",
       "Accept": "application/json, text/plain, */*",
-      "x-rpc-app_version": "2.34.1",
-      "x-rpc-client_type": "4",
-      "x-rpc-lang": apiLang(lang)
+      "x-rpc-client_type": game.clientType || "4"
     };
+    if (game.appVersion !== "") headers["x-rpc-app_version"] = game.appVersion ?? "2.34.1";
+    else if (game.appVersion === undefined) headers["x-rpc-app_version"] = "2.34.1";
+    if (game.langInHeader !== false) headers["x-rpc-lang"] = apiLang(lang);
     if (game.signGame) headers["x-rpc-signgame"] = game.signGame;
 
+    const query = game.langInQuery ? `?lang=${apiLang(lang)}` : "";
+    const body = { act_id: game.actId };
+    if (game.langInBody) body.lang = apiLang(lang);
+
     try {
-      const data = await fetchJson(`${game.url}?lang=${apiLang(lang)}`, {
+      const data = await fetchJson(`${game.url}${query}`, {
         method: "POST",
         credentials: "include",
         headers,
-        body: JSON.stringify({ act_id: game.actId })
+        body: JSON.stringify(body)
       });
 
       if (data.retcode === 0) {
