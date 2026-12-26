@@ -1,0 +1,57 @@
+name: Validate extension
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate extension files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check background.js
+          node --check i18n.js
+          node --check md5.js
+          node --check popup.js
+
+      - name: Validate manifest.json
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+
+          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+
+          if (manifest.manifest_version !== 3) {
+            throw new Error('Expected Manifest V3.');
+          }
+
+          const requiredFiles = [
+            manifest.background?.service_worker,
+            manifest.action?.default_popup,
+            manifest.icons?.['128'],
+            manifest.action?.default_icon,
+          ].filter(Boolean);
+
+          for (const file of requiredFiles) {
+            if (!fs.existsSync(file)) {
+              throw new Error(`Manifest references a missing file: ${file}`);
+            }
+          }
+
+          console.log('manifest.json is valid and all referenced files exist.');
+          NODE
