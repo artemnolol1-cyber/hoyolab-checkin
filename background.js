@@ -90,13 +90,30 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.action === "testTelegram") {
     (async () => {
       const lang = await getLang();
-      const settings = await chrome.storage.local.get({ tgToken: "", tgChatId: "" });
-      if (!settings.tgToken || !settings.tgChatId) {
+      const settings = await chrome.storage.local.get({
+        tgToken: "", tgChatId: "", discordWebhookUrl: ""
+      });
+      if (!isChannelEnabled(settings, "telegram")) {
         sendResponse({ text: t(lang, "tgFillFirst") });
         return;
       }
       const sent = await sendTelegram(t(lang, "tgTestText"), settings);
       sendResponse({ text: t(lang, sent ? "tgTestSent" : "tgTestFailed") });
+    })();
+    return true;
+  }
+  if (msg.action === "testDiscord") {
+    (async () => {
+      const lang = await getLang();
+      const settings = await chrome.storage.local.get({
+        tgToken: "", tgChatId: "", discordWebhookUrl: ""
+      });
+      if (!isChannelEnabled(settings, "discord")) {
+        sendResponse({ text: t(lang, "discordFillFirst") });
+        return;
+      }
+      const sent = await sendDiscord(t(lang, "discordTestText"), settings);
+      sendResponse({ text: t(lang, sent ? "discordTestSent" : "discordTestFailed") });
     })();
     return true;
   }
@@ -180,6 +197,7 @@ async function runCheckin(force = false) {
     games: ["genshin", "hsr"],
     tgToken: "",
     tgChatId: "",
+    discordWebhookUrl: "",
     lastSuccessDate: "",
     lastStatus: ""
   });
@@ -198,7 +216,7 @@ async function runCheckin(force = false) {
     const isNew = await trackError(hoyoDate + "|nologin");
     setErrorBadge(true);
     if (isNew) await showDesktopNotification(text);
-    if (isNew || force) await sendTelegram(text, settings);
+    if (isNew || force) await sendNotifications(text, settings);
     return { status: "error", text: msg };
   }
 
@@ -263,10 +281,8 @@ async function runCheckin(force = false) {
   const lines = results.map(r => r.text).join("\n");
   const summary = await saveStatus(lines);
 
-  // Telegram message is sent:
-  //  - when a new successful check-in happened;
-  //  - when a new error or captcha appeared (the same error repeats at most once a day);
-  //  - on a manual check from the popup, if there is an error to show.
+  // Optional notification services receive updates about successful check-ins and new errors.
+  // Browser notifications remain independent of these services.
   const hasNew = results.some(r => r.type === "ok");
   const errors = results.filter(r => ERROR_TYPES.has(r.type));
   const errKey = errors.length ? hoyoDate + "|" + errors.map(e => e.key).join(",") : "";
@@ -280,7 +296,7 @@ async function runCheckin(force = false) {
   if (errorIsNew) await showDesktopNotification(errors.map(e => e.text).join("\n"));
 
   if (hasNew || errorIsNew || (force && errors.length > 0)) {
-    await sendTelegram(lines, settings);
+    await sendNotifications(lines, settings);
   }
 
   return { status: "done", text: summary };
@@ -292,11 +308,12 @@ async function checkDailyNotes() {
     games: ["genshin", "hsr"],
     tgToken: "",
     tgChatId: "",
+    discordWebhookUrl: "",
     resinCooldowns: {},
     dailyReminderDate: ""
   });
 
-  if (!settings.tgToken || !settings.tgChatId) return;
+  if (!isChannelEnabled(settings, "telegram") && !isChannelEnabled(settings, "discord")) return;
 
   const auth = await getHoyolabAuth();
   if (!auth.loggedIn || !auth.ltuid) return;
@@ -395,7 +412,7 @@ async function checkDailyNotes() {
   });
 
   if (alerts.length > 0) {
-    await sendTelegram(alerts.join("\n"), settings);
+    await sendNotifications(alerts.join("\n"), settings);
   }
 }
 
@@ -415,9 +432,26 @@ function getDsHeaders(lang) {
   };
 }
 
+// A missing toggle means this is an older installation: keep a configured channel enabled.
+function isChannelEnabled(settings, channel) {
+  if (channel === "telegram") {
+    return settings.tgEnabled !== false && Boolean(settings.tgToken && settings.tgChatId);
+  }
+  return settings.discordEnabled !== false &&
+    Boolean(settings.discordWebhookUrl?.startsWith("https://discord.com/api/webhooks/"));
+}
+
+// Send notifications to every enabled service independently.
+async function sendNotifications(text, settings) {
+  await Promise.all([
+    sendTelegram(text, settings),
+    sendDiscord(text, settings)
+  ]);
+}
+
 // Sends a Telegram message. Returns true if Telegram accepted it, false otherwise.
 async function sendTelegram(text, settings) {
-  if (!settings.tgToken || !settings.tgChatId) return false;
+  if (!isChannelEnabled(settings, "telegram")) return false;
   try {
     const res = await fetch(`https://api.telegram.org/bot${settings.tgToken}/sendMessage`, {
       method: "POST",
@@ -431,6 +465,27 @@ async function sendTelegram(text, settings) {
     return true;
   } catch (e) {
     console.error("Telegram send failed:", e);
+    return false;
+  }
+}
+
+
+// Sends a Discord webhook message. The URL is treated as a secret and is never logged.
+async function sendDiscord(text, settings) {
+  if (!isChannelEnabled(settings, "discord")) return false;
+  try {
+    const res = await fetch(settings.discordWebhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: text })
+    });
+    if (!res.ok) {
+      console.error("Discord webhook send failed, HTTP", res.status);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error("Discord webhook send failed:", e);
     return false;
   }
 }
