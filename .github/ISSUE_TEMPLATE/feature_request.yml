@@ -1,0 +1,26 @@
+name: "💡 Feature request / Предложить улучшение"
+description: "Suggest a feature or game support / Предложить функцию или поддержку игры"
+title: "[Feature] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **English:** You can write in English or Russian.
+
+        **Русский:** Можно писать на русском или английском.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see? / Что вы предлагаете?
+      description: "Describe the feature or game you would like to see supported. / Опишите функцию или игру, поддержку которой хотели бы видеть."
+      placeholder: "I'd like the extension to... / Хотелось бы, чтобы расширение..."
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why would this be useful? / Чем это будет полезно?
+      description: "Tell us what problem this would solve. / Расскажите, какую проблему это решит."
+    validations:
+      required: false
