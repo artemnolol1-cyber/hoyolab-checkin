@@ -61,13 +61,74 @@
       margin-bottom: 8px;
     }
 
+    .games-section {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .games-section summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+
+    .games-section summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .games-summary-main {
+      min-width: 0;
+    }
+
+    .games-summary-title {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .games-summary-selected {
+      display: block;
+      overflow: hidden;
+      color: var(--text);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .games-chevron {
+      color: var(--muted);
+      transition: transform 0.15s;
+    }
+
+    .games-section[open] .games-chevron {
+      transform: rotate(180deg);
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 12px;
+      padding: 0 12px 10px;
+    }
+
     .check-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 0;
+      gap: 7px;
+      min-width: 0;
+      padding: 6px 0;
       cursor: pointer;
       user-select: none;
+      font-size: 12px;
     }
 
     .check-row input[type="checkbox"] {
@@ -294,13 +355,23 @@
     </div>
   </div>
 
-  <div class="section">
-    <div class="section-title" data-i18n="gamesTitle">Games</div>
-    <label class="check-row"><input type="checkbox" value="genshin" checked> Genshin Impact</label>
-    <label class="check-row"><input type="checkbox" value="hsr" checked> Honkai: Star Rail</label>
-    <label class="check-row"><input type="checkbox" value="zzz"> Zenless Zone Zero</label>
-    <label class="check-row"><input type="checkbox" value="hi3"> Honkai Impact 3rd</label>
-  </div>
+  <details class="section games-section" id="gamesSection">
+    <summary>
+      <span class="games-summary-main">
+        <span class="games-summary-title" data-i18n="gamesTitle">Games</span>
+        <span class="games-summary-selected" id="gamesSummarySelected"></span>
+      </span>
+      <span class="games-chevron" aria-hidden="true">⌄</span>
+    </summary>
+    <div class="games-grid" id="games">
+      <label class="check-row"><input type="checkbox" value="genshin" checked> <span data-i18n="gameGenshin">Genshin Impact</span></label>
+      <label class="check-row"><input type="checkbox" value="hsr" checked> <span data-i18n="gameHsr">Honkai: Star Rail</span></label>
+      <label class="check-row"><input type="checkbox" value="zzz"> <span data-i18n="gameZzz">Zenless Zone Zero</span></label>
+      <label class="check-row"><input type="checkbox" value="hi3"> <span data-i18n="gameHi3">Honkai Impact 3rd</span></label>
+      <label class="check-row"><input type="checkbox" value="petit"> <span data-i18n="gamePetit">Petit Planet</span></label>
+      <label class="check-row"><input type="checkbox" value="tot"> <span data-i18n="gameTot">Tears of Themis</span></label>
+    </div>
+  </details>
 
   <div class="section">
     <div class="section-title" data-i18n="notificationsTitle">Notifications</div>
