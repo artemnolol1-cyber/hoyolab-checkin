@@ -9,6 +9,16 @@
 
 A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**) and sends reminders when your resin/stamina is almost full or your dailies are not done.
 
+## Screenshots
+
+### Extension Interface
+
+![HoYoLAB Auto Check-In extension interface](screenshots/extension-interface.png)
+
+### Telegram Notifications
+
+![Telegram notifications for resin, daily tasks, and connection testing](screenshots/telegram-notifications.png)
+
 ## Download
 
 **[Download the latest release](https://github.com/artemnolol1-cyber/hoyolab-checkin/releases/latest)**
