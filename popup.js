@@ -21,6 +21,24 @@ function updateServiceVisibility(service) {
   document.getElementById(`${service === "tg" ? "telegram" : "discord"}Fields`).hidden = !enabled;
 }
 
+const GAME_LABEL_KEYS = {
+  genshin: "gameGenshin",
+  hsr: "gameHsr",
+  zzz: "gameZzz",
+  hi3: "gameHi3",
+  petit: "gamePetit",
+  tot: "gameTot"
+};
+
+function updateGamesSummary() {
+  const selected = [...document.querySelectorAll("#games input[type='checkbox']:checked")];
+  const names = selected.map(cb => t(lang, GAME_LABEL_KEYS[cb.value] || cb.value));
+  const summary = names.length
+    ? t(lang, "gamesSelected", { count: names.length, games: names.join(", ") })
+    : t(lang, "gamesNone");
+  document.getElementById("gamesSummarySelected").textContent = summary;
+}
+
 async function saveNotificationSettings() {
   const tgToken = document.getElementById("tgToken").value.trim();
   const tgChatId = document.getElementById("tgChatId").value.trim();
@@ -54,9 +72,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("lang").value = lang;
     applyLang();
 
-    document.querySelectorAll('#games input[type="checkbox"], .section input[type="checkbox"][value]').forEach(cb => {
+    document.querySelectorAll("#games input[type='checkbox']").forEach(cb => {
       cb.checked = data.games.includes(cb.value);
     });
+    updateGamesSummary();
 
     // Keep existing Telegram setups enabled when upgrading from a version without toggles.
     document.getElementById("tgEnabled").checked =
@@ -91,14 +110,17 @@ document.getElementById("lang").addEventListener("change", async (e) => {
   try {
     await chrome.storage.local.set({ lang });
     applyLang();
+    updateGamesSummary();
   } catch (error) {
     console.error("Failed to save language:", error);
     document.getElementById("log").textContent = "Failed to save language.";
   }
 });
 
+document.getElementById("games").addEventListener("change", updateGamesSummary);
+
 document.getElementById("saveBtn").addEventListener("click", async () => {
-  const games = [...document.querySelectorAll('.section input[type="checkbox"][value]')]
+  const games = [...document.querySelectorAll("#games input[type='checkbox']")]
     .filter(cb => cb.checked)
     .map(cb => cb.value);
 
