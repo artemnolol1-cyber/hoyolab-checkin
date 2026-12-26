@@ -5,6 +5,14 @@ const STRINGS = {
   ru: {
     // popup
     gamesTitle: "Игры",
+    gamesSelected: "{count} выбрано · {games}",
+    gamesNone: "Ничего не выбрано",
+    gameGenshin: "Genshin Impact",
+    gameHsr: "Honkai: Star Rail",
+    gameZzz: "Zenless Zone Zero",
+    gameHi3: "Honkai Impact 3rd",
+    gamePetit: "Petit Planet",
+    gameTot: "Tears of Themis",
     notificationsTitle: "Уведомления",
     tgTokenLabel: "Токен бота",
     tgChatIdLabel: "Chat ID",
@@ -52,6 +60,14 @@ const STRINGS = {
   en: {
     // popup
     gamesTitle: "Games",
+    gamesSelected: "{count} selected · {games}",
+    gamesNone: "None selected",
+    gameGenshin: "Genshin Impact",
+    gameHsr: "Honkai: Star Rail",
+    gameZzz: "Zenless Zone Zero",
+    gameHi3: "Honkai Impact 3rd",
+    gamePetit: "Petit Planet",
+    gameTot: "Tears of Themis",
     notificationsTitle: "Notifications",
     tgTokenLabel: "Bot Token",
     tgChatIdLabel: "Chat ID",
