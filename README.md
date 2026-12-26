@@ -15,6 +15,12 @@ A browser extension that automatically collects the daily HoYoLAB check-in rewar
 
 Open the release page and download the `.zip` archive from the **Assets** section.
 
+## Feedback and bug reports
+
+Found a bug or have an idea for an improvement? [Open an issue](https://github.com/artemnolol1-cyber/hoyolab-checkin/issues/new/choose) and choose **Bug report** or **Feature request**. You can write in English or Russian.
+
+Please do not post passwords, HoYoLAB cookies, Telegram bot tokens, Chat IDs, or other private account information.
+
 ## Installation
 1. **Unpack the archive** into a permanent folder (for example, `C:\\Extensions\\hoyolab-checkin`) so it does not get deleted when you clean up your Downloads folder.
 2. Open the extensions page in your browser (Chrome, Edge, Yandex Browser, etc.): `chrome://extensions/`
