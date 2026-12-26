@@ -9,6 +9,16 @@
 
 Браузерное расширение для автоматического ежедневного сбора наград в играх HoYoverse (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**), а также уведомлений о заполнении смолы/энергии и несделанных дейликах.
 
+## Скриншоты
+
+### Интерфейс расширения
+
+![Интерфейс расширения HoYoLAB Auto Check-In](screenshots/extension-interface.png)
+
+### Уведомления Telegram
+
+![Уведомления Telegram о смоле, дейликах и проверке подключения](screenshots/telegram-notifications.png)
+
 ## Скачать
 
 **[Скачать последнюю версию расширения](https://github.com/artemnolol1-cyber/hoyolab-checkin/releases/latest)**
