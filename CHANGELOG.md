@@ -2,6 +2,22 @@
 
 All notable changes to HoYoLAB Auto Check-In are documented here.
 
+## [2.5.1] - 2026-12-26
+
+### Fixed
+- Added a delayed retry for temporary `retcode=-1004` responses to avoid sending a premature error notification.
+
+### Improved
+- Increased the resin/stamina/energy notification threshold from 10 to 15 points below the resource maximum.
+- Kept the existing 6-hour cooldown between resource alerts for each game.
+
+### Исправлено
+- Добавлена отложенная повторная попытка при временном `retcode=-1004`, чтобы не отправлять преждевременное уведомление об ошибке.
+
+### Улучшено
+- Порог уведомлений о смоле, выносливости и энергии увеличен с 10 до 15 единиц до максимума ресурса.
+- Сохранён прежний 6-часовой интервал между уведомлениями о ресурсах для каждой игры.
+
 ## [2.5.0] - 2026-12-26
 
 ### Added
