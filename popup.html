@@ -78,6 +78,87 @@
       margin: 0;
     }
 
+    .service {
+      padding: 2px 0;
+    }
+
+    .service + .service {
+      border-top: 1px solid var(--border);
+      margin-top: 9px;
+      padding-top: 10px;
+    }
+
+    .service-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 25px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .service-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-flex;
+      width: 34px;
+      height: 19px;
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      width: 0;
+      height: 0;
+      opacity: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: #414858;
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+
+    .switch-track::before {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: white;
+      transition: transform 0.15s;
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .switch-track::before {
+      transform: translateX(15px);
+    }
+
+    .switch input:focus-visible + .switch-track {
+      outline: 2px solid #91a7ff;
+      outline-offset: 2px;
+    }
+
+    .service-fields {
+      margin-top: 9px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
     .field {
       margin-bottom: 8px;
     }
@@ -93,7 +174,7 @@
       margin-bottom: 4px;
     }
 
-    input[type="text"], input[type="password"] {
+    input[type="text"], input[type="password"], input[type="url"] {
       width: 100%;
       box-sizing: border-box;
       padding: 7px 9px;
@@ -106,7 +187,7 @@
       transition: border-color 0.15s;
     }
 
-    input[type="text"]:focus, input[type="password"]:focus {
+    input[type="text"]:focus, input[type="password"]:focus, input[type="url"]:focus {
       border-color: var(--accent);
     }
 
@@ -171,13 +252,15 @@
       background: var(--accent-hover);
     }
 
-    #testTgBtn {
+    .test-btn {
+      width: 100%;
+      margin-top: 8px;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
     }
 
-    #testTgBtn:hover {
+    .test-btn:hover {
       background: #272d3d;
     }
 
@@ -220,20 +303,49 @@
   </div>
 
   <div class="section">
-    <div class="section-title" data-i18n="telegramTitle">Telegram (optional)</div>
-    <div class="field">
-      <span>Bot Token</span>
-      <input type="password" id="tgToken" placeholder="123456:ABC-DEF...">
+    <div class="section-title" data-i18n="notificationsTitle">Notifications</div>
+
+    <div class="service">
+      <label class="service-heading" for="tgEnabled">
+        <span class="service-name">Telegram</span>
+        <span class="switch">
+          <input type="checkbox" id="tgEnabled" aria-controls="telegramFields">
+          <span class="switch-track"></span>
+        </span>
+      </label>
+      <div class="service-fields" id="telegramFields" hidden>
+        <div class="field">
+          <span data-i18n="tgTokenLabel">Bot Token</span>
+          <input type="password" id="tgToken" placeholder="123456:ABC-DEF..." autocomplete="off">
+        </div>
+        <div class="field">
+          <span data-i18n="tgChatIdLabel">Chat ID</span>
+          <input type="text" id="tgChatId" placeholder="123456789" autocomplete="off">
+        </div>
+        <button id="testTgBtn" class="test-btn" type="button" data-i18n="testTgBtn">Test Telegram</button>
+      </div>
     </div>
-    <div class="field">
-      <span>Chat ID</span>
-      <input type="text" id="tgChatId" placeholder="123456789">
+
+    <div class="service">
+      <label class="service-heading" for="discordEnabled">
+        <span class="service-name">Discord</span>
+        <span class="switch">
+          <input type="checkbox" id="discordEnabled" aria-controls="discordFields">
+          <span class="switch-track"></span>
+        </span>
+      </label>
+      <div class="service-fields" id="discordFields" hidden>
+        <div class="field">
+          <span data-i18n="discordWebhookLabel">Webhook URL</span>
+          <input type="password" id="discordWebhookUrl" placeholder="https://discord.com/api/webhooks/..." autocomplete="off">
+        </div>
+        <button id="testDiscordBtn" class="test-btn" type="button" data-i18n="testDiscordBtn">Test Discord</button>
+      </div>
     </div>
   </div>
 
   <div class="actions">
     <button id="saveBtn" data-i18n="saveBtn">Save and check</button>
-    <button id="testTgBtn" type="button" data-i18n="testTgBtn">Test Telegram</button>
   </div>
 
   <div id="log"></div>
