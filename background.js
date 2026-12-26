@@ -258,7 +258,9 @@ async function runCheckin(force = false) {
   let allOk = true;
   let netError = false;
   let retcodeRetryNeeded = false;
-  const retryAttempts = settings.retcodeRetryAttempts || {};
+  const retryAttempts = Object.fromEntries(
+    Object.entries(settings.retcodeRetryAttempts || {}).filter(([key]) => key.startsWith(`${hoyoDate}:`))
+  );
 
   for (const key of settings.games) {
     const game = GAMES[key];
@@ -344,6 +346,7 @@ async function runCheckin(force = false) {
   await chrome.storage.local.set({ retcodeRetryAttempts: retryAttempts });
 
   const lines = results.map(r => r.text).join("\n");
+  const notificationLines = results.filter(r => r.type !== "retry").map(r => r.text).join("\n");
   const summary = await saveStatus(lines);
 
   // Optional notification services receive updates about successful check-ins and new errors.
@@ -366,7 +369,7 @@ async function runCheckin(force = false) {
   if (errorIsNew) await showDesktopNotification(errors.map(e => e.text).join("\n"));
 
   if (hasNew || errorIsNew || (force && errors.length > 0)) {
-    await sendNotifications(lines, settings);
+    await sendNotifications(notificationLines, settings);
   }
 
   return { status: "done", text: summary };
