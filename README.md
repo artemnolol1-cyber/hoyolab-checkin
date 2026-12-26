@@ -15,11 +15,13 @@ A browser extension that automatically collects the daily HoYoLAB check-in rewar
 
 ![HoYoLAB Auto Check-In extension interface](screenshots/extension-interface.png)
 
-### Telegram and Discord Notifications
+### Telegram Notifications
 
 ![Telegram notifications for resin, daily tasks, and connection testing](screenshots/telegram-notifications.png)
 
-Discord notifications are also supported.
+### Discord Notifications
+
+![Discord notifications for resin, daily tasks, and connection testing](screenshots/discord-notifications.png)
 
 ## Download
 
