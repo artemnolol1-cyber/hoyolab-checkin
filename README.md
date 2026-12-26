@@ -1,5 +1,10 @@
 # HoYoLAB Auto Check-In
 
+[![Latest Release](https://img.shields.io/github/v/release/artemnolol1-cyber/hoyolab-checkin?style=flat-square)](https://github.com/artemnolol1-cyber/hoyolab-checkin/releases/latest)  
+[![Downloads](https://img.shields.io/github/downloads/artemnolol1-cyber/hoyolab-checkin/total?style=flat-square)](https://github.com/artemnolol1-cyber/hoyolab-checkin/releases)  
+[![License](https://img.shields.io/github/license/artemnolol1-cyber/hoyolab-checkin?style=flat-square)](LICENSE)  
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue?style=flat-square)
+
 **English** | [Русский](README.ru.md)
 
 A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**) and sends reminders when your resin/stamina is almost full or your dailies are not done.
