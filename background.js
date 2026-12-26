@@ -10,6 +10,11 @@ const RESOURCE_MARGIN = 10;
 const RETRY_DELAY_MINUTES = 5;
 const MAX_QUICK_RETRIES = 6;
 
+// HoYoLAB may temporarily return -1004 while the PC/browser connection is starting.
+// Retry this response once without notifying the user immediately.
+const RETRYABLE_RETCODES = new Set([-1004]);
+const RETCODE_RETRY_DELAY_MINUTES = 1;
+
 // Result types that count as an error (badge, notification, repeat protection).
 const ERROR_TYPES = new Set(["captcha", "fail", "net"]);
 
@@ -226,7 +231,8 @@ async function runCheckin(force = false) {
     discordWebhookUrl: "",
     discordEnabled: null,
     lastSuccessDate: "",
-    lastStatus: ""
+    lastStatus: "",
+    retcodeRetryAttempts: {}
   });
 
   // HoYoLAB day starts at 00:00 UTC+8.
@@ -251,6 +257,8 @@ async function runCheckin(force = false) {
   const results = [];
   let allOk = true;
   let netError = false;
+  let retcodeRetryNeeded = false;
+  const retryAttempts = settings.retcodeRetryAttempts || {};
 
   for (const key of settings.games) {
     const game = GAMES[key];
@@ -284,13 +292,36 @@ async function runCheckin(force = false) {
           allOk = false;
           results.push({ type: "captcha", key: `${key}:captcha`, text: t(lang, "gameCaptcha", params) });
         } else {
+          delete retryAttempts[`${hoyoDate}:${key}`];
           results.push({ type: "ok", key: `${key}:ok`, text: t(lang, "gameOk", params) });
         }
       } else if (data.retcode === -5003) {
+        delete retryAttempts[`${hoyoDate}:${key}`];
         results.push({ type: "already", key: `${key}:already`, text: t(lang, "gameAlready", params) });
       } else if (data.retcode === -10002) {
+        delete retryAttempts[`${hoyoDate}:${key}`];
         results.push({ type: "noaccount", key: `${key}:noaccount`, text: t(lang, "gameNoChar", params) });
+      } else if (RETRYABLE_RETCODES.has(data.retcode)) {
+        allOk = false;
+        const retryKey = `${hoyoDate}:${key}`;
+        if (!retryAttempts[retryKey]) {
+          retryAttempts[retryKey] = 1;
+          retcodeRetryNeeded = true;
+          results.push({
+            type: "retry",
+            key: `${key}:retry:${data.retcode}`,
+            text: t(lang, "gameRetry", { ...params, code: data.retcode })
+          });
+        } else {
+          delete retryAttempts[retryKey];
+          results.push({
+            type: "fail",
+            key: `${key}:fail:${data.retcode}`,
+            text: t(lang, "gameFail", { ...params, code: data.retcode })
+          });
+        }
       } else {
+        delete retryAttempts[`${hoyoDate}:${key}`];
         allOk = false;
         results.push({
           type: "fail",
@@ -310,6 +341,8 @@ async function runCheckin(force = false) {
     await chrome.storage.local.set({ lastSuccessDate: hoyoDate });
   }
 
+  await chrome.storage.local.set({ retcodeRetryAttempts: retryAttempts });
+
   const lines = results.map(r => r.text).join("\n");
   const summary = await saveStatus(lines);
 
@@ -322,8 +355,13 @@ async function runCheckin(force = false) {
 
   setErrorBadge(errors.length > 0);
 
-  if (netError) await scheduleRetry();
-  else await chrome.storage.local.set({ retryCount: 0 });
+  if (retcodeRetryNeeded) {
+    chrome.alarms.create("retryCheckin", { delayInMinutes: RETCODE_RETRY_DELAY_MINUTES });
+  } else if (netError) {
+    await scheduleRetry();
+  } else {
+    await chrome.storage.local.set({ retryCount: 0 });
+  }
 
   if (errorIsNew) await showDesktopNotification(errors.map(e => e.text).join("\n"));
 
