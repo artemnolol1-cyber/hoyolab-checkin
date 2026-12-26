@@ -1,0 +1,67 @@
+name: "🐛 Bug report / Сообщить об ошибке"
+description: "Report a problem with the extension / Сообщить о проблеме в расширении"
+title: "[Bug] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **English:** Please do not include passwords, HoYoLAB cookies, Telegram bot tokens, Chat IDs, or other private information.
+
+        **Русский:** Не прикладывайте пароли, cookies HoYoLAB, токены Telegram-бота, Chat ID и другие личные данные.
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game / Игра
+      options:
+        - Genshin Impact
+        - Honkai: Star Rail
+        - Zenless Zone Zero
+        - Honkai Impact 3rd
+        - Other / Другое
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension version / Версия расширения
+      description: "For example: v2.4.1 / Например: v2.4.1"
+      placeholder: "v2.4.1"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version / Браузер и версия
+      placeholder: "Chrome 131, Edge 131, etc."
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / Что произошло?
+      description: "Describe the problem. / Опишите проблему."
+      placeholder: "The check-in failed... / Ежедневная отметка не сработала..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Как повторить проблему?
+      description: "What did you do before the issue appeared? / Что вы делали перед появлением ошибки?"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or logs / Текст ошибки или логи
+      description: "Remove any private information before posting. Never share cookies or tokens. / Удалите личные данные. Никогда не публикуйте cookies и токены."
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Скриншоты
+      description: "Optional. Make sure no account details or private information are visible. / Необязательно. Убедитесь, что на скриншотах нет личных данных."
+    validations:
+      required: false
