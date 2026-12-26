@@ -1,0 +1,65 @@
+# HoYoLAB Auto Check-In
+
+**English** | [Русский](README.ru.md)
+
+A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**) and sends reminders when your resin/stamina is almost full or your dailies are not done.
+
+## Installation
+1. **Unpack the archive** into a permanent folder (for example, `C:\Extensions\hoyolab-checkin`) so it does not get deleted when you clean up your Downloads folder.
+2. Open the extensions page in your browser (Chrome, Edge, Yandex Browser, etc.): `chrome://extensions/`
+3. Turn on **Developer mode** (top-right corner).
+4. Click **Load unpacked** and select the extension folder.
+5. Pin the extension icon to the toolbar (puzzle icon menu).
+
+## Setup
+1. Log in to **hoyolab.com** in the same browser.
+2. *(For resin and daily reminders)* Open your profile on **hoyolab.com** -> **Privacy settings** and make sure **Real-Time Notes** (Battle Chronicle) is enabled.
+3. Click the extension icon, choose your games and press **Save and check**.
+4. *(Optional, needed for resin and daily reminders)* Create a Telegram bot with `@BotFather`, get your ID from `@userinfobot`, paste both values into the extension and verify them with the **Test Telegram** button. Do not forget to open your bot in Telegram and press Start.
+5. *(Optional)* Choose the interface language (English or Russian) in the popup. By default it follows your browser language.
+
+### Notifications
+
+The extension supports two types of notifications:
+
+**Browser notifications**
+- New check-in errors and other check-in issues.
+
+**Telegram notifications**
+- New successful check-in results.
+- New check-in errors.
+- Resin or energy is almost full.
+- Daily tasks have not been completed.
+
+**Note:** Telegram notifications require a configured Telegram Bot Token and Chat ID. Resin/energy and daily task reminders are sent exclusively through Telegram and will not appear as browser notifications.
+
+## How it works
+* **Daily check-in:** the extension uses the login session of your browser (no need to copy cookies) and checks for rewards when the browser starts and then every hour. If the check fails because of the network (for example, your VPN or proxy is not up yet right after the PC starts), it retries after 5 minutes (up to 6 times in a row) and then goes back to the hourly schedule.
+* **Resin / stamina alerts:** for the selected games (Genshin Impact, HSR, ZZZ) you get a Telegram message when the resource is within 10 points of its maximum (for example, `190/200` in Genshin). The threshold is calculated from the real maximum returned by the game.
+* **Daily reminders:** in the evening (after 21:00 PC time) the extension reminds you if your daily commissions / daily activity are not finished yet.
+* **Error notifications:** on a problem (expired cookies, captcha, network error) a red "!" badge appears on the extension icon and a system notification is shown. If Telegram is configured, the message is sent there too. A new error is reported once, not every hour. If it is not fixed, you get one reminder per day (after 19:00 Moscow time, when the new HoYoLAB day starts). The badge disappears after a successful check. If system notifications do not show up, check that they are allowed for your browser in Windows settings (System -> Notifications).
+
+## Important: running while the browser is closed
+To let the extension check rewards even when all browser windows are closed, make sure background apps are allowed in your browser settings:
+* **Chrome / Yandex Browser / Edge:** Settings -> **System** -> enable **Continue running background apps when the browser is closed**.
+
+## If you got a ❌ or something does not work
+* **"Cookies not found":** log in to **hoyolab.com** in this browser and press **Save and check** in the extension.
+* **`retcode=-100`:** your HoYoLAB session has expired. Log in to hoyolab.com again (log out and back in if needed).
+* **"Captcha required":** HoYoLAB asked for a verification. Check in manually on the game's daily check-in page on hoyolab.com.
+* **"No character found":** your HoYoLAB account has no character in this game. Uncheck the game in the extension.
+* **Other retcode:** open an issue and include the retcode, HoYoLAB may have changed its API.
+
+## Updating the extension
+Replace the files in the folder with the new version, open `chrome://extensions/` and click the circular arrow (**Reload**) on the extension card. Your settings are kept.
+
+## Good to know
+* **Unofficial project.** The author is not affiliated with HoYoverse / miHoYo / COGNOSPHERE. Game names belong to their owners.
+* **Account risk.** Automating actions may violate HoYoverse's rules. The extension sends the same requests as the check-in button on the website, but nobody can give guarantees. Use it at your own risk; the author takes no responsibility.
+* **What is sent where.** HoYoLAB cookies are read from your browser and used only for requests to `hoyolab.com`. The Telegram bot token and chat ID are stored locally in your browser (`chrome.storage`) and used only to send messages to `api.telegram.org`. The token is not encrypted, so protect your browser profile and do not share diagnostic exports containing extension storage. No data is sent to the extension author. The extension sends requests to HoYoverse services for check-ins and game data; when Telegram notifications are enabled, notification messages are also sent to Telegram (`api.telegram.org`). You can verify this in the source code, which is small.
+* **Unofficial API.** HoYoLAB may change its endpoints or parameters. Then the extension will stop working until it is updated.
+* **Install only from this repository.** The extension has access to cookies, so do not install copies or forks from untrusted sources.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
