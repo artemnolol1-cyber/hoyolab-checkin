@@ -34,6 +34,7 @@ const STRINGS = {
     gameNoChar: "ℹ️ {game}: персонаж не найден",
     gameCaptcha: "ℹ️ {game}: нужна капча на сайте HoYoLAB",
     gameFail: "❌ {game}: ошибка (retcode={code})",
+    gameRetry: "⏳ {game}: временная ошибка (retcode={code}), повтор через минуту",
     gameNet: "❌ {game}: ошибка сети",
 
     // Telegram test
@@ -89,6 +90,7 @@ const STRINGS = {
     gameNoChar: "ℹ️ {game}: no character found",
     gameCaptcha: "ℹ️ {game}: captcha required on the HoYoLAB site",
     gameFail: "❌ {game}: error (retcode={code})",
+    gameRetry: "⏳ {game}: temporary error (retcode={code}), retrying in one minute",
     gameNet: "❌ {game}: network error",
 
     // Telegram test
