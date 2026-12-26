@@ -25,6 +25,8 @@ A browser extension that automatically collects the daily HoYoLAB check-in rewar
 
 Open the release page and download the `.zip` archive from the **Assets** section.
 
+See the [changelog](CHANGELOG.md) for version history.
+
 ## Feedback and bug reports
 
 Found a bug or have an idea for an improvement? [Open an issue](https://github.com/artemnolol1-cyber/hoyolab-checkin/issues/new/choose) and choose **Bug report** or **Feature request**. You can write in English or Russian.
