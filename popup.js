@@ -12,8 +12,28 @@ function sendMessage(action, fallbackText) {
   chrome.runtime.sendMessage({ action }, (res) => {
     const log = document.getElementById("log");
     const error = chrome.runtime.lastError;
-
     log.textContent = error ? error.message : (res?.text || fallbackText);
+  });
+}
+
+function updateServiceVisibility(service) {
+  const enabled = document.getElementById(`${service}Enabled`).checked;
+  document.getElementById(`${service === "tg" ? "telegram" : "discord"}Fields`).hidden = !enabled;
+}
+
+async function saveNotificationSettings() {
+  const tgToken = document.getElementById("tgToken").value.trim();
+  const tgChatId = document.getElementById("tgChatId").value.trim();
+  const discordWebhookUrl = document.getElementById("discordWebhookUrl").value.trim();
+  const tgEnabled = document.getElementById("tgEnabled").checked;
+  const discordEnabled = document.getElementById("discordEnabled").checked;
+
+  await chrome.storage.local.set({
+    tgToken,
+    tgChatId,
+    tgEnabled,
+    discordWebhookUrl,
+    discordEnabled
   });
 }
 
@@ -23,6 +43,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       games: ["genshin", "hsr"],
       tgToken: "",
       tgChatId: "",
+      discordWebhookUrl: "",
       lastStatus: "",
       lang: ""
     });
@@ -31,17 +52,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("lang").value = lang;
     applyLang();
 
-    document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    document.querySelectorAll('#games input[type="checkbox"], .section input[type="checkbox"][value]').forEach(cb => {
       cb.checked = data.games.includes(cb.value);
     });
+
+    // Keep existing Telegram setups enabled when upgrading from a version without toggles.
+    document.getElementById("tgEnabled").checked =
+      data.tgEnabled ?? Boolean(data.tgToken && data.tgChatId);
+    document.getElementById("discordEnabled").checked =
+      data.discordEnabled ?? Boolean(data.discordWebhookUrl);
+
     document.getElementById("tgToken").value = data.tgToken;
     document.getElementById("tgChatId").value = data.tgChatId;
+    document.getElementById("discordWebhookUrl").value = data.discordWebhookUrl;
+    updateServiceVisibility("tg");
+    updateServiceVisibility("discord");
     document.getElementById("log").textContent = data.lastStatus;
   } catch (error) {
     console.error("Failed to load settings:", error);
     document.getElementById("log").textContent = "Failed to load settings.";
   }
 });
+
+document.getElementById("tgEnabled").addEventListener("change", () => updateServiceVisibility("tg"));
+document.getElementById("discordEnabled").addEventListener("change", () => updateServiceVisibility("discord"));
 
 document.getElementById("lang").addEventListener("change", async (e) => {
   lang = e.target.value;
@@ -56,12 +90,13 @@ document.getElementById("lang").addEventListener("change", async (e) => {
 });
 
 document.getElementById("saveBtn").addEventListener("click", async () => {
-  const games = [...document.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value);
-  const tgToken = document.getElementById("tgToken").value.trim();
-  const tgChatId = document.getElementById("tgChatId").value.trim();
+  const games = [...document.querySelectorAll('.section input[type="checkbox"][value]')]
+    .filter(cb => cb.checked)
+    .map(cb => cb.value);
 
   try {
-    await chrome.storage.local.set({ games, tgToken, tgChatId });
+    await saveNotificationSettings();
+    await chrome.storage.local.set({ games });
     document.getElementById("log").textContent = t(lang, "checking");
     sendMessage("manualCheckin", t(lang, "done"));
   } catch (error) {
@@ -71,15 +106,23 @@ document.getElementById("saveBtn").addEventListener("click", async () => {
 });
 
 document.getElementById("testTgBtn").addEventListener("click", async () => {
-  const tgToken = document.getElementById("tgToken").value.trim();
-  const tgChatId = document.getElementById("tgChatId").value.trim();
-
   try {
-    await chrome.storage.local.set({ tgToken, tgChatId });
+    await saveNotificationSettings();
     document.getElementById("log").textContent = t(lang, "sendingTest");
     sendMessage("testTelegram", t(lang, "done"));
   } catch (error) {
     console.error("Failed to save Telegram settings:", error);
     document.getElementById("log").textContent = "Failed to save Telegram settings.";
+  }
+});
+
+document.getElementById("testDiscordBtn").addEventListener("click", async () => {
+  try {
+    await saveNotificationSettings();
+    document.getElementById("log").textContent = t(lang, "sendingTest");
+    sendMessage("testDiscord", t(lang, "done"));
+  } catch (error) {
+    console.error("Failed to save Discord settings:", error);
+    document.getElementById("log").textContent = "Failed to save Discord settings.";
   }
 });
