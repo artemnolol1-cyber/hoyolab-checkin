@@ -9,8 +9,14 @@
 
 A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**) and sends reminders when your resin/stamina is almost full or your dailies are not done.
 
+## Download
+
+**[Download the latest release](https://github.com/artemnolol1-cyber/hoyolab-checkin/releases/latest)**
+
+Open the release page and download the `.zip` archive from the **Assets** section.
+
 ## Installation
-1. **Unpack the archive** into a permanent folder (for example, `C:\Extensions\hoyolab-checkin`) so it does not get deleted when you clean up your Downloads folder.
+1. **Unpack the archive** into a permanent folder (for example, `C:\\Extensions\\hoyolab-checkin`) so it does not get deleted when you clean up your Downloads folder.
 2. Open the extensions page in your browser (Chrome, Edge, Yandex Browser, etc.): `chrome://extensions/`
 3. Turn on **Developer mode** (top-right corner).
 4. Click **Load unpacked** and select the extension folder.
@@ -50,7 +56,7 @@ To let the extension check rewards even when all browser windows are closed, mak
 
 ## If you got a ❌ or something does not work
 * **"Cookies not found":** log in to **hoyolab.com** in this browser and press **Save and check** in the extension.
-* **`retcode=-100`:** your HoYoLAB session has expired. Log in to hoyolab.com again (log out and back in if needed).
+* `retcode=-100`: your HoYoLAB session has expired. Log in to hoyolab.com again (log out and back in if needed).
 * **"Captcha required":** HoYoLAB asked for a verification. Check in manually on the game's daily check-in page on hoyolab.com.
 * **"No character found":** your HoYoLAB account has no character in this game. Uncheck the game in the extension.
 * **Other retcode:** open an issue and include the retcode, HoYoLAB may have changed its API.
