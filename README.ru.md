@@ -15,11 +15,13 @@
 
 ![Интерфейс расширения HoYoLAB Auto Check-In](screenshots/extension-interface.png)
 
-### Уведомления Telegram и Discord
+### Уведомления Telegram
 
 ![Уведомления Telegram о смоле, дейликах и проверке подключения](screenshots/telegram-notifications.png)
 
-Также поддерживаются уведомления Discord.
+### Уведомления Discord
+
+![Уведомления Discord о смоле, дейликах и проверке подключения](screenshots/discord-notifications.png)
 
 ## Скачать
 
