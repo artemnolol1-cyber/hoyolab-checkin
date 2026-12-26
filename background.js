@@ -3,7 +3,7 @@ importScripts("md5.js", "i18n.js");
 const BBS_API = "https://bbs-api-os.hoyolab.com";
 
 // Notify about resin/stamina when it is within this many points of the maximum.
-const RESOURCE_MARGIN = 10;
+const RESOURCE_MARGIN = 15;
 
 // Quick retries after a network error: every 5 minutes, at most 6 times in a row (30 minutes).
 // After that the regular hourly schedule continues.
