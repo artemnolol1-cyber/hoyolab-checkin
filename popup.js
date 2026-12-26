@@ -74,8 +74,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 });
 
-document.getElementById("tgEnabled").addEventListener("change", () => updateServiceVisibility("tg"));
-document.getElementById("discordEnabled").addEventListener("change", () => updateServiceVisibility("discord"));
+document.getElementById("tgEnabled").addEventListener("change", async () => {
+  updateServiceVisibility("tg");
+  await chrome.storage.local.set({ tgEnabled: document.getElementById("tgEnabled").checked });
+});
+document.getElementById("discordEnabled").addEventListener("change", async () => {
+  updateServiceVisibility("discord");
+  await chrome.storage.local.set({ discordEnabled: document.getElementById("discordEnabled").checked });
+});
 
 document.getElementById("lang").addEventListener("change", async (e) => {
   lang = e.target.value;
