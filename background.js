@@ -76,6 +76,7 @@ const GAMES = {
     signGame: "nxx",
     clientType: "5",
     langInBody: true,
+    langInQuery: false,
     appVersion: "",
     langInHeader: false
   }
@@ -266,7 +267,7 @@ async function runCheckin(force = false) {
     if (game.langInHeader !== false) headers["x-rpc-lang"] = apiLang(lang);
     if (game.signGame) headers["x-rpc-signgame"] = game.signGame;
 
-    const query = game.langInQuery ? `?lang=${apiLang(lang)}` : "";
+    const query = game.langInQuery === false ? "" : `?lang=${apiLang(lang)}`;
     const body = { act_id: game.actId };
     if (game.langInBody) body.lang = apiLang(lang);
 
