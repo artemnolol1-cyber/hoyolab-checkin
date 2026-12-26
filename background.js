@@ -470,7 +470,8 @@ async function sendTelegram(text, settings) {
     }
     return true;
   } catch (e) {
-    console.error("Telegram send failed:", e);
+    // Do not log the exception: request URLs can contain the bot token.
+    console.error("Telegram send failed due to a network error.");
     return false;
   }
 }
@@ -491,7 +492,8 @@ async function sendDiscord(text, settings) {
     }
     return true;
   } catch (e) {
-    console.error("Discord webhook send failed:", e);
+    // Do not log the exception: it may contain the secret webhook URL.
+    console.error("Discord webhook send failed due to a network error.");
     return false;
   }
 }
