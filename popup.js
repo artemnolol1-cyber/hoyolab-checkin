@@ -43,7 +43,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       games: ["genshin", "hsr"],
       tgToken: "",
       tgChatId: "",
+      tgEnabled: null,
       discordWebhookUrl: "",
+      discordEnabled: null,
       lastStatus: "",
       lang: ""
     });
