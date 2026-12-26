@@ -91,7 +91,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     (async () => {
       const lang = await getLang();
       const settings = await chrome.storage.local.get({
-        tgToken: "", tgChatId: "", discordWebhookUrl: ""
+        tgToken: "", tgChatId: "", tgEnabled: null,
+        discordWebhookUrl: "", discordEnabled: null
       });
       if (!isChannelEnabled(settings, "telegram")) {
         sendResponse({ text: t(lang, "tgFillFirst") });
@@ -106,7 +107,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     (async () => {
       const lang = await getLang();
       const settings = await chrome.storage.local.get({
-        tgToken: "", tgChatId: "", discordWebhookUrl: ""
+        tgToken: "", tgChatId: "", tgEnabled: null,
+        discordWebhookUrl: "", discordEnabled: null
       });
       if (!isChannelEnabled(settings, "discord")) {
         sendResponse({ text: t(lang, "discordFillFirst") });
@@ -197,7 +199,9 @@ async function runCheckin(force = false) {
     games: ["genshin", "hsr"],
     tgToken: "",
     tgChatId: "",
+    tgEnabled: null,
     discordWebhookUrl: "",
+    discordEnabled: null,
     lastSuccessDate: "",
     lastStatus: ""
   });
@@ -308,7 +312,9 @@ async function checkDailyNotes() {
     games: ["genshin", "hsr"],
     tgToken: "",
     tgChatId: "",
+    tgEnabled: null,
     discordWebhookUrl: "",
+    discordEnabled: null,
     resinCooldowns: {},
     dailyReminderDate: ""
   });
