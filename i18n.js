@@ -36,7 +36,7 @@ const STRINGS = {
 
     // Discord test
     discordFillFirst: "❌ Сначала включите Discord и укажите Webhook URL",
-    discordTestText: "✅ Test notification from HoYoLAB Auto Check-In!",
+    discordTestText: "✅ Тестовое уведомление от HoYoLAB Auto Check-In!",
     discordTestSent: "📨 Тестовое сообщение отправлено в Discord",
     discordTestFailed: "❌ Не удалось отправить сообщение. Проверьте Webhook URL.",
 
