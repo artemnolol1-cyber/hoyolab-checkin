@@ -5,10 +5,15 @@ const STRINGS = {
   ru: {
     // popup
     gamesTitle: "Игры",
+    notificationsTitle: "Уведомления",
+    tgTokenLabel: "Токен бота",
+    tgChatIdLabel: "Chat ID",
+    discordWebhookLabel: "Ссылка Webhook",
     telegramTitle: "Telegram (необязательно)",
     languageTitle: "Язык",
     saveBtn: "Сохранить и проверить",
-    testTgBtn: "Тест ТГ",
+    testTgBtn: "Тест Telegram",
+    testDiscordBtn: "Тест Discord",
     checking: "Проверяю...",
     sendingTest: "Отправляю тест...",
     done: "Готово",
@@ -29,6 +34,12 @@ const STRINGS = {
     tgTestSent: "📨 Тестовое сообщение отправлено в Telegram",
     tgTestFailed: "❌ Не удалось отправить сообщение. Проверьте токен, Chat ID и нажмите Start у своего бота.",
 
+    // Discord test
+    discordFillFirst: "❌ Сначала включите Discord и укажите Webhook URL",
+    discordTestText: "✅ Test notification from HoYoLAB Auto Check-In!",
+    discordTestSent: "📨 Тестовое сообщение отправлено в Discord",
+    discordTestFailed: "❌ Не удалось отправить сообщение. Проверьте Webhook URL.",
+
     // resin / daily reminders
     resinAlmostFull: "🌙 Genshin Impact: смола почти полная ({cur}/{max})",
     genshinDailyLeft: "❗ Genshin Impact: не забрана награда за ежедневные поручения ({cur}/{max})",
@@ -41,10 +52,15 @@ const STRINGS = {
   en: {
     // popup
     gamesTitle: "Games",
+    notificationsTitle: "Notifications",
+    tgTokenLabel: "Bot Token",
+    tgChatIdLabel: "Chat ID",
+    discordWebhookLabel: "Webhook URL",
     telegramTitle: "Telegram (optional)",
     languageTitle: "Language",
     saveBtn: "Save and check",
     testTgBtn: "Test Telegram",
+    testDiscordBtn: "Test Discord",
     checking: "Checking...",
     sendingTest: "Sending test...",
     done: "Done",
@@ -64,6 +80,12 @@ const STRINGS = {
     tgTestText: "✅ Test notification from HoYoLAB Auto Check-In!",
     tgTestSent: "📨 Test message sent to Telegram",
     tgTestFailed: "❌ Could not send the message. Check the token and Chat ID, and press Start in your bot.",
+
+    // Discord test
+    discordFillFirst: "❌ Enable Discord and enter a Webhook URL first",
+    discordTestText: "✅ Test notification from HoYoLAB Auto Check-In!",
+    discordTestSent: "📨 Test message sent to Discord",
+    discordTestFailed: "❌ Could not send the message. Check the Webhook URL.",
 
     // resin / daily reminders
     resinAlmostFull: "🌙 Genshin Impact: resin almost full ({cur}/{max})",
