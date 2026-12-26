@@ -2,6 +2,19 @@
 
 All notable changes to HoYoLAB Auto Check-In are documented here.
 
+## [2.5.0] - 2026-12-26
+
+### Added
+- Automatic daily check-ins for **Petit Planet** and **Tears of Themis**.
+- **Discord webhook notifications** for check-in results, errors, resin/energy alerts, and daily reminders.
+- Independent Telegram and Discord notification toggles and connection test buttons.
+- A compact, collapsible game selector with a selected-games summary.
+
+### Improved
+- Updated the interface to support six HoYoverse games.
+- Improved notification settings while preserving existing Telegram configurations.
+- Avoided logging request exceptions that could expose Telegram bot tokens or Discord webhook URLs.
+
 ## [2.4.1] - 2026-12-26
 
 First public release.
