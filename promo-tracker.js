@@ -80,18 +80,60 @@ function escapePromoHtml(value) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-function formatPromoRewards(value) {
-  return String(value || "Not specified").replace(/\*/g, " × ").replace(/;/g, ", ");
+function formatPromoRewards(value, lang) {
+  const locale = lang === "ru" ? "ru-RU" : "en-US";
+  return String(value || (lang === "ru" ? "Не указаны" : "Not specified"))
+    .split(";")
+    .map(reward => {
+      const formatted = reward.trim().replace(/\*(\d+)/, (_, amount) =>
+        " × " + Number(amount).toLocaleString(locale)
+      );
+      const name = reward.trim().toLowerCase();
+      let emoji = "🎁";
+      if (name.includes("primogem")) emoji = "💎";
+      else if (name.includes("mora")) emoji = "💰";
+      else if (name.includes("hero's wit")) emoji = "📘";
+      else if (name.includes("enhancement ore")) emoji = "⛏️";
+      return emoji + " " + formatted;
+    });
+}
+
+function getPromoExpiryLabel(item, lang) {
+  if (item.expiryDate === "unknown") {
+    return lang === "ru" ? "Неизвестен" : "Unknown";
+  }
+  if (item.expiryDate === "indef") {
+    return lang === "ru" ? "Без ограничения срока" : "No expiration";
+  }
+  return item.expiryDate;
+}
+
+function getPromoServerLabel(item, lang) {
+  if (item.server === "A") {
+    return lang === "ru" ? "Все серверы" : "All servers";
+  }
+  return lang === "ru"
+    ? "Все глобальные серверы (кроме CN)"
+    : "All global servers (excluding CN)";
 }
 
 async function sendGenshinPromoTelegram(item, settings, lang) {
   if (!isChannelEnabled(settings, "telegram")) return false;
   const url = GENSHIN_PROMO_REDEEM_URL + encodeURIComponent(item.code);
-  const heading = lang === "ru" ? "Новый промокод Genshin Impact:" : "New Genshin Impact promo code:";
-  const label = lang === "ru" ? "Награды" : "Rewards";
-  const text = heading + "\n" +
-    '<a href="' + escapePromoHtml(url) + '">' + escapePromoHtml(item.code) + "</a>\n" +
-    label + ": " + escapePromoHtml(formatPromoRewards(item.rewards));
+  const isRu = lang === "ru";
+  const rewards = formatPromoRewards(item.rewards, lang)
+    .map(reward => "• " + escapePromoHtml(reward)).join("\n");
+  const text = [
+    isRu ? "🎁 Новый промокод Genshin Impact!" : "🎁 New Genshin Impact promo code!",
+    '✨ <a href="' + escapePromoHtml(url) + '">' + escapePromoHtml(item.code) + "</a>",
+    isRu ? "Нажми на код, чтобы перейти к активации." : "Tap the code to open the redemption page.",
+    "",
+    isRu ? "🎁 Награды:" : "🎁 Rewards:",
+    rewards,
+    "",
+    (isRu ? "⏳ Срок действия: " : "⏳ Expires: ") + escapePromoHtml(getPromoExpiryLabel(item, lang)),
+    (isRu ? "🌍 Серверы: " : "🌍 Servers: ") + escapePromoHtml(getPromoServerLabel(item, lang))
+  ].join("\n");
 
   try {
     const response = await fetch(
@@ -119,10 +161,21 @@ async function sendGenshinPromoTelegram(item, settings, lang) {
 async function sendGenshinPromoDiscord(item, settings, lang) {
   if (!isChannelEnabled(settings, "discord")) return false;
   const url = GENSHIN_PROMO_REDEEM_URL + encodeURIComponent(item.code);
-  const heading = lang === "ru" ? "Новый промокод Genshin Impact:" : "New Genshin Impact promo code:";
-  const label = lang === "ru" ? "Награды" : "Rewards";
-  const text = heading + " [" + item.code + "](" + url + ")\n" +
-    label + ": " + formatPromoRewards(item.rewards);
+  const isRu = lang === "ru";
+  const rewards = formatPromoRewards(item.rewards, lang)
+    .map(reward => "• " + reward).join("\n");
+  const text = [
+    isRu ? "🎁 **НОВЫЙ ПРОМОКОД GENSHIN IMPACT**" : "🎁 **NEW GENSHIN IMPACT PROMO CODE**",
+    "✨ [" + item.code + "](" + url + ")",
+    "",
+    isRu ? "🎁 **Награды**" : "🎁 **Rewards**",
+    rewards,
+    "",
+    (isRu ? "⏳ Срок действия: " : "⏳ Expires: ") + getPromoExpiryLabel(item, lang),
+    (isRu ? "🌍 Серверы: " : "🌍 Servers: ") + getPromoServerLabel(item, lang),
+    "",
+    isRu ? "Нажми на промокод для активации!" : "Click the promo code to redeem it!"
+  ].join("\n");
 
   try {
     const response = await fetch(settings.discordWebhookUrl, {
