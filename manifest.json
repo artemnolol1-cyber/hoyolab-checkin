@@ -15,10 +15,11 @@
   "host_permissions": [
     "https://*.hoyolab.com/*",
     "https://api.telegram.org/*",
-    "https://discord.com/*"
+    "https://discord.com/*",
+    "https://genshin-impact.fandom.com/*"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background-worker.js"
   },
   "action": {
     "default_popup": "popup.html",
