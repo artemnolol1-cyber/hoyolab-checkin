@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "HoYoLAB Auto Check-In",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Automatic daily HoYoLAB check-in and resin/daily reminders for HoYoverse games.",
   "icons": {
     "128": "icon.png"
@@ -16,7 +16,7 @@
     "https://*.hoyolab.com/*",
     "https://api.telegram.org/*",
     "https://discord.com/*",
-    "https://hoyo-codes.seria.moe/*"
+    "https://gachafeed.moe/*"
   ],
   "background": {
     "service_worker": "background-worker.js"

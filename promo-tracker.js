@@ -6,13 +6,24 @@ const PROMO_GAME_CONFIG = {
   genshin: { nameKey: "gameGenshin" },
   hsr: { nameKey: "gameHsr" },
   zzz: { nameKey: "gameZzz" },
-  petit: { nameKey: "gamePetit" }
+  petit: { nameKey: "gamePetit" },
+  hi3: { nameKey: "gameHi3" }
 };
 
 const KNOWN_PROMO_CODES_KEY = "knownPromoCodesByGame";
 const PENDING_PROMO_NOTIFICATIONS_KEY = "pendingPromoNotifications";
+const PROMO_SOURCE_BASELINE_KEY = "promoSourceBaselineByGame";
 const LEGACY_GENSHIN_KNOWN_CODES_KEY = "knownGenshinPromoCodes";
 const LEGACY_GENSHIN_PENDING_CODES_KEY = "pendingGenshinPromoNotifications";
+
+// Official web redemption pages that accept a pre-filled code.
+// HI3 redemption is handled in-game, so its promo codes remain plain text.
+const PROMO_REDEEM_URLS = {
+  genshin: "https://genshin.hoyoverse.com/en/gift?code=",
+  hsr: "https://hsr.hoyoverse.com/gift?code=",
+  zzz: "https://zenless.hoyoverse.com/redemption?code=",
+  petit: "https://planet.hoyoverse.com/en-us/redeem?code="
+};
 let isPromoCheckRunning = false;
 
 function normalizePromoCode(code) {
@@ -24,26 +35,40 @@ function escapePromoHtml(value) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
+function splitPromoRewardItems(value) {
+  const rewards = String(value || "").trim();
+  if (!rewards) return [];
+
+  // Older providers used semicolons and "*10"; Gachafeed uses commas and "×10".
+  if (rewards.includes(";")) {
+    return rewards.split(";").map(item => item.trim()).filter(Boolean);
+  }
+
+  // Split only at the comma before the next "Reward × amount" item.
+  // This keeps thousands separators such as "20,000" intact.
+  return rewards
+    .split(/,\s*(?=[^,]+?\s*[×*]\s*[\d,]+(?:,|$))/)
+    .map(item => item.trim())
+    .filter(Boolean);
+}
+
 function formatPromoRewards(value, lang) {
   const locale = lang === "ru" ? "ru-RU" : "en-US";
-  return String(value || (lang === "ru" ? "Не указаны" : "Not specified"))
-    .split(";")
-    .map(reward => {
-      const trimmed = reward.trim();
-      const formatted = trimmed.replace(/\*(\d+)/, (_, amount) =>
-        " × " + Number(amount).toLocaleString(locale)
-      );
-      const name = trimmed.toLowerCase();
-      let emoji = "🎁";
-      if (name.includes("primogem")) emoji = "💎";
-      else if (name.includes("stellar jade")) emoji = "💎";
-      else if (name.includes("polychrome")) emoji = "💎";
-      else if (name.includes("mora")) emoji = "💰";
-      else if (name.includes("credit")) emoji = "💰";
-      else if (name.includes("hero's wit")) emoji = "📘";
-      else if (name.includes("enhancement ore")) emoji = "⛏️";
-      return emoji + " " + formatted;
-    });
+  return splitPromoRewardItems(value).map(reward => {
+    const formatted = reward.replace(/\s*[×*]\s*([\d,]+)/, (_, amount) =>
+      " × " + Number(amount.replace(/,/g, "")).toLocaleString(locale)
+    );
+    const name = reward.toLowerCase();
+    let emoji = "🎁";
+    if (name.includes("primogem") || name.includes("stellar jade") ||
+        name.includes("polychrome") || name.includes("crystal")) emoji = "💎";
+    else if (name.includes("mora") || name.includes("credit") ||
+        name.includes("coin") || name.includes("denny")) emoji = "💰";
+    else if (name.includes("hero's wit") || name.includes("traveler’s guide") ||
+        name.includes("traveler's guide")) emoji = "📘";
+    else if (name.includes("enhancement ore")) emoji = "⛏️";
+    return emoji + " " + formatted;
+  });
 }
 
 function getPromoGameName(game, lang) {
@@ -51,20 +76,38 @@ function getPromoGameName(game, lang) {
   return config ? t(lang, config.nameKey) : game;
 }
 
+function getPromoCodeRedeemUrl(game, code) {
+  const baseUrl = PROMO_REDEEM_URLS[game];
+  return baseUrl ? baseUrl + encodeURIComponent(String(code)) : null;
+}
+
+function escapePromoMarkdownLinkText(value) {
+  return String(value).replace(/\\/g, "\\\\").replace(/\[/g, "\\[").replace(/\]/g, "\\]");
+}
+
 async function sendPromoTelegram(item, settings, lang) {
   if (!isChannelEnabled(settings, "telegram")) return false;
   const gameName = getPromoGameName(item.game, lang);
-  const rewards = formatPromoRewards(item.rewards, lang)
-    .map(reward => "• " + escapePromoHtml(reward)).join("\n");
+  const rewards = formatPromoRewards(item.rewards, lang);
   const isRu = lang === "ru";
-  const text = [
+  const redeemUrl = getPromoCodeRedeemUrl(item.game, item.code);
+  const promoCode = escapePromoHtml(item.code);
+  const promoCodeText = redeemUrl
+    ? '<a href="' + escapePromoHtml(redeemUrl) + '">' + promoCode + "</a>"
+    : "<b>" + promoCode + "</b>";
+  const lines = [
     isRu ? "🎁 Новый промокод!" : "🎁 New promo code!",
     "🎮 " + escapePromoHtml(gameName),
-    "✨ <b>" + escapePromoHtml(item.code) + "</b>",
-    "",
-    isRu ? "🎁 Награды:" : "🎁 Rewards:",
-    rewards
-  ].join("\n");
+    "✨ " + promoCodeText
+  ];
+  if (rewards.length) {
+    lines.push(
+      "",
+      isRu ? "🎁 Награды:" : "🎁 Rewards:",
+      rewards.map(reward => "• " + escapePromoHtml(reward)).join("\n")
+    );
+  }
+  const text = lines.join("\n");
 
   try {
     const response = await fetch(
@@ -92,17 +135,26 @@ async function sendPromoTelegram(item, settings, lang) {
 async function sendPromoDiscord(item, settings, lang) {
   if (!isChannelEnabled(settings, "discord")) return false;
   const gameName = getPromoGameName(item.game, lang);
-  const rewards = formatPromoRewards(item.rewards, lang)
-    .map(reward => "• " + reward).join("\n");
+  const rewards = formatPromoRewards(item.rewards, lang);
   const isRu = lang === "ru";
-  const text = [
+  const redeemUrl = getPromoCodeRedeemUrl(item.game, item.code);
+  const promoCode = escapePromoMarkdownLinkText(item.code);
+  const promoCodeText = redeemUrl
+    ? "[" + promoCode + "](" + redeemUrl + ")"
+    : "**" + promoCode + "**";
+  const lines = [
     isRu ? "🎁 **НОВЫЙ ПРОМОКОД**" : "🎁 **NEW PROMO CODE**",
     "🎮 **" + gameName + "**",
-    "✨ **" + item.code + "**",
-    "",
-    isRu ? "🎁 **Награды**" : "🎁 **Rewards**",
-    rewards
-  ].join("\n");
+    "✨ " + promoCodeText
+  ];
+  if (rewards.length) {
+    lines.push(
+      "",
+      isRu ? "🎁 **Награды**" : "🎁 **Rewards**",
+      rewards.map(reward => "• " + reward).join("\n")
+    );
+  }
+  const text = lines.join("\n");
 
   try {
     const response = await fetch(settings.discordWebhookUrl, {
@@ -205,30 +257,40 @@ async function checkPromoCodes() {
       [KNOWN_PROMO_CODES_KEY]: null,
       [PENDING_PROMO_NOTIFICATIONS_KEY]: [],
       [LEGACY_GENSHIN_KNOWN_CODES_KEY]: null,
-      [LEGACY_GENSHIN_PENDING_CODES_KEY]: []
+      [LEGACY_GENSHIN_PENDING_CODES_KEY]: [],
+      [PROMO_SOURCE_BASELINE_KEY]: {}
     });
     const { knownByGame, pending } = await migrateLegacyGenshinPromoData(stored);
+    const baselineByGame = stored[PROMO_SOURCE_BASELINE_KEY] &&
+      typeof stored[PROMO_SOURCE_BASELINE_KEY] === "object" &&
+      !Array.isArray(stored[PROMO_SOURCE_BASELINE_KEY])
+      ? { ...stored[PROMO_SOURCE_BASELINE_KEY] } : {};
     const updatedKnown = { ...knownByGame };
     const updatedPending = [...pending];
 
     for (const game of selectedGames) {
       try {
-        const codes = await fetchHoyoCodes(game);
+        const codes = await fetchGachafeedCodes(game);
         const knownCodes = updatedKnown[game];
-        const isFirstRun = !Array.isArray(knownCodes);
         const known = new Set(Array.isArray(knownCodes) ? knownCodes.map(normalizePromoCode) : []);
+        const needsGachafeedBaseline = baselineByGame[game] !== "gachafeed";
 
-        if (isFirstRun) {
-          // An empty first response is not a trustworthy baseline. Leave this
-          // game uninitialized so a later successful response can establish it.
+        if (needsGachafeedBaseline) {
+          // An empty response without any previous history is not a trustworthy
+          // baseline. Retry later rather than silently initializing from it.
           if (!codes.length) {
-            console.warn(`${getPromoGameName(game, lang)} returned no promo codes; baseline initialization skipped.`);
+            console.warn(`${getPromoGameName(game, lang)} returned no promo codes; Gachafeed baseline initialization skipped.`);
             continue;
           }
 
-          // First check creates a baseline and intentionally sends no notifications.
-          updatedKnown[game] = [...new Set(codes.map(item => normalizePromoCode(item.code)))];
-          console.log(`${getPromoGameName(game, lang)} promo tracker initialized with ${codes.length} code(s).`);
+          // Merge the new source's active codes with existing history without
+          // generating notifications during the one-time source migration.
+          updatedKnown[game] = [...new Set([
+            ...known,
+            ...codes.map(item => normalizePromoCode(item.code))
+          ])];
+          baselineByGame[game] = "gachafeed";
+          console.log(`${getPromoGameName(game, lang)} promo history synchronized with Gachafeed (${codes.length} active code(s); notifications suppressed).`);
           continue;
         }
 
@@ -263,7 +325,8 @@ async function checkPromoCodes() {
     // Persist discovery and delivery queue before attempting network sends.
     await chrome.storage.local.set({
       [KNOWN_PROMO_CODES_KEY]: updatedKnown,
-      [PENDING_PROMO_NOTIFICATIONS_KEY]: updatedPending
+      [PENDING_PROMO_NOTIFICATIONS_KEY]: updatedPending,
+      [PROMO_SOURCE_BASELINE_KEY]: baselineByGame
     });
 
     await deliverPendingPromoNotifications(settings, lang, selectedGames);
