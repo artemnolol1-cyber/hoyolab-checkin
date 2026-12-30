@@ -206,3 +206,27 @@ test("Telegram notification omits the rewards section when rewards are unavailab
   assert.match(sentText, /NO_REWARDS_CODE/);
   assert.doesNotMatch(sentText, /Rewards:/);
 });
+
+test("an empty Gachafeed response does not initialize a baseline when old history exists", async () => {
+  let codes = [];
+  const { context, storage } = loadTracker({
+    games: ["genshin"],
+    initialStorage: {
+      knownPromoCodesByGame: { genshin: ["PREVIOUSLY_KNOWN"] }
+    },
+    fetchCodes: async () => codes
+  });
+
+  await context.checkPromoCodes();
+
+  assert.equal(Object.hasOwn(storage.promoSourceBaselineByGame, "genshin"), false);
+  assert.deepEqual(storage.knownPromoCodesByGame.genshin, ["PREVIOUSLY_KNOWN"]);
+  assert.deepEqual(storage.pendingPromoNotifications, []);
+
+  codes = [{ code: "CURRENT_ACTIVE" }];
+  await context.checkPromoCodes();
+
+  assert.equal(storage.promoSourceBaselineByGame.genshin, "gachafeed");
+  assert.ok(storage.knownPromoCodesByGame.genshin.includes("CURRENT_ACTIVE"));
+  assert.deepEqual(storage.pendingPromoNotifications, []);
+});
