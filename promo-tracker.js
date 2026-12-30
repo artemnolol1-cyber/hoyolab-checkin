@@ -15,6 +15,15 @@ const PENDING_PROMO_NOTIFICATIONS_KEY = "pendingPromoNotifications";
 const PROMO_SOURCE_BASELINE_KEY = "promoSourceBaselineByGame";
 const LEGACY_GENSHIN_KNOWN_CODES_KEY = "knownGenshinPromoCodes";
 const LEGACY_GENSHIN_PENDING_CODES_KEY = "pendingGenshinPromoNotifications";
+
+// Official web redemption pages that accept a pre-filled code.
+// HI3 redemption is handled in-game, so its promo codes remain plain text.
+const PROMO_REDEEM_URLS = {
+  genshin: "https://genshin.hoyoverse.com/en/gift?code=",
+  hsr: "https://hsr.hoyoverse.com/gift?code=",
+  zzz: "https://zenless.hoyoverse.com/redemption?code=",
+  petit: "https://planet.hoyoverse.com/en-us/redeem?code="
+};
 let isPromoCheckRunning = false;
 
 function normalizePromoCode(code) {
@@ -67,15 +76,29 @@ function getPromoGameName(game, lang) {
   return config ? t(lang, config.nameKey) : game;
 }
 
+function getPromoCodeRedeemUrl(game, code) {
+  const baseUrl = PROMO_REDEEM_URLS[game];
+  return baseUrl ? baseUrl + encodeURIComponent(String(code)) : null;
+}
+
+function escapePromoMarkdownLinkText(value) {
+  return String(value).replace(/\\/g, "\\\\").replace(/\[/g, "\\\\[").replace(/\]/g, "\\\\]");
+}
+
 async function sendPromoTelegram(item, settings, lang) {
   if (!isChannelEnabled(settings, "telegram")) return false;
   const gameName = getPromoGameName(item.game, lang);
   const rewards = formatPromoRewards(item.rewards, lang);
   const isRu = lang === "ru";
+  const redeemUrl = getPromoCodeRedeemUrl(item.game, item.code);
+  const promoCode = escapePromoHtml(item.code);
+  const promoCodeText = redeemUrl
+    ? '<a href="' + escapePromoHtml(redeemUrl) + '">' + promoCode + "</a>"
+    : "<b>" + promoCode + "</b>";
   const lines = [
     isRu ? "🎁 Новый промокод!" : "🎁 New promo code!",
     "🎮 " + escapePromoHtml(gameName),
-    "✨ <b>" + escapePromoHtml(item.code) + "</b>"
+    "✨ " + promoCodeText
   ];
   if (rewards.length) {
     lines.push(
@@ -114,10 +137,15 @@ async function sendPromoDiscord(item, settings, lang) {
   const gameName = getPromoGameName(item.game, lang);
   const rewards = formatPromoRewards(item.rewards, lang);
   const isRu = lang === "ru";
+  const redeemUrl = getPromoCodeRedeemUrl(item.game, item.code);
+  const promoCode = escapePromoMarkdownLinkText(item.code);
+  const promoCodeText = redeemUrl
+    ? "[" + promoCode + "](" + redeemUrl + ")"
+    : "**" + promoCode + "**";
   const lines = [
     isRu ? "🎁 **НОВЫЙ ПРОМОКОД**" : "🎁 **NEW PROMO CODE**",
     "🎮 **" + gameName + "**",
-    "✨ **" + item.code + "**"
+    "✨ " + promoCodeText
   ];
   if (rewards.length) {
     lines.push(
