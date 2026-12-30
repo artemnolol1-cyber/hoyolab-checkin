@@ -1,79 +1,19 @@
-// Genshin Impact promo-code tracker.
+// Multi-game promo-code tracker.
 // Runs on install/startup and on the regular hourly alarm.
-// Uses the existing game selection and Telegram/Discord settings.
+// Fetching, discovery, persistence, and delivery are kept separate.
 
-const GENSHIN_PROMO_WIKI_API =
-  "https://genshin-impact.fandom.com/api.php?action=parse&page=Promotional_Code&prop=wikitext&format=json";
-const GENSHIN_PROMO_REDEEM_URL = "https://genshin.hoyoverse.com/en/gift?code=";
-const KNOWN_CODES_KEY = "knownGenshinPromoCodes";
-const PENDING_CODES_KEY = "pendingGenshinPromoNotifications";
+const PROMO_GAME_CONFIG = {
+  genshin: { nameKey: "gameGenshin" },
+  hsr: { nameKey: "gameHsr" },
+  zzz: { nameKey: "gameZzz" },
+  petit: { nameKey: "gamePetit" }
+};
+
+const KNOWN_PROMO_CODES_KEY = "knownPromoCodesByGame";
+const PENDING_PROMO_NOTIFICATIONS_KEY = "pendingPromoNotifications";
+const LEGACY_GENSHIN_KNOWN_CODES_KEY = "knownGenshinPromoCodes";
+const LEGACY_GENSHIN_PENDING_CODES_KEY = "pendingGenshinPromoNotifications";
 let isPromoCheckRunning = false;
-
-async function fetchGenshinPromoWikiText() {
-  const data = await fetchJson(GENSHIN_PROMO_WIKI_API);
-  const wikitext = data?.parse?.wikitext?.["*"];
-  if (typeof wikitext !== "string" || !wikitext) {
-    throw new Error("Genshin Wiki returned an unexpected response");
-  }
-  return wikitext;
-}
-
-function extractGenshinPromoRows(wikitext) {
-  const section = wikitext.match(
-    /==\s*Active Codes\s*==\s*([\s\S]*?)(?=\r?\n==|$)/i
-  );
-  if (!section) throw new Error("Active Codes section not found on Genshin Wiki");
-
-  const rows = (section[1].match(
-    /\{\{Code Row(?!\/Header|\/Footer)[\s\S]*?\}\}/g
-  ) || [])
-    .map(row => row.replace(/<!--[\s\S]*?-->/g, ""))
-    .filter(row => !row.includes("|code|server|"));
-
-  if (!rows.length) throw new Error("No promo-code rows found in Active Codes");
-  return rows;
-}
-
-function parseGenshinPromoRows(rows) {
-  const codes = [];
-  for (const row of rows) {
-    const content = row
-      .replace(/^\{\{Code Row\s*/, "")
-      .replace(/\}\}$/, "")
-      .replace(/^\|/, "");
-    const [rawCodes, server, rewards, discoveryDate, expiryDate] =
-      content.split("|").map(value => value.trim());
-
-    // A = all servers; G = global servers excluding China.
-    if (!["A", "G"].includes(server) || !rawCodes) continue;
-
-    for (const value of rawCodes.split(";")) {
-      const code = value.trim();
-      if (code) {
-        codes.push({
-          code,
-          server,
-          rewards: rewards || "",
-          discoveryDate: discoveryDate || "",
-          expiryDate: expiryDate || "unknown"
-        });
-      }
-    }
-  }
-  return codes;
-}
-
-function getActiveGenshinPromoCodes(codes) {
-  const todayUTC = new Date().toISOString().slice(0, 10);
-  return codes.filter(item => {
-    if (item.expiryDate === "unknown" || item.expiryDate === "indef") return true;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(item.expiryDate)) {
-      return item.expiryDate >= todayUTC;
-    }
-    console.warn("Unknown Genshin promo expiry:", item.code, item.expiryDate);
-    return false;
-  });
-}
 
 function escapePromoHtml(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -85,54 +25,41 @@ function formatPromoRewards(value, lang) {
   return String(value || (lang === "ru" ? "Не указаны" : "Not specified"))
     .split(";")
     .map(reward => {
-      const formatted = reward.trim().replace(/\*(\d+)/, (_, amount) =>
+      const trimmed = reward.trim();
+      const formatted = trimmed.replace(/\*(\d+)/, (_, amount) =>
         " × " + Number(amount).toLocaleString(locale)
       );
-      const name = reward.trim().toLowerCase();
+      const name = trimmed.toLowerCase();
       let emoji = "🎁";
       if (name.includes("primogem")) emoji = "💎";
+      else if (name.includes("stellar jade")) emoji = "💎";
+      else if (name.includes("polychrome")) emoji = "💎";
       else if (name.includes("mora")) emoji = "💰";
+      else if (name.includes("credit")) emoji = "💰";
       else if (name.includes("hero's wit")) emoji = "📘";
       else if (name.includes("enhancement ore")) emoji = "⛏️";
       return emoji + " " + formatted;
     });
 }
 
-function getPromoExpiryLabel(item, lang) {
-  if (item.expiryDate === "unknown") {
-    return lang === "ru" ? "Неизвестен" : "Unknown";
-  }
-  if (item.expiryDate === "indef") {
-    return lang === "ru" ? "Без ограничения срока" : "No expiration";
-  }
-  return item.expiryDate;
+function getPromoGameName(game, lang) {
+  const config = PROMO_GAME_CONFIG[game];
+  return config ? t(lang, config.nameKey) : game;
 }
 
-function getPromoServerLabel(item, lang) {
-  if (item.server === "A") {
-    return lang === "ru" ? "Все серверы" : "All servers";
-  }
-  return lang === "ru"
-    ? "Все глобальные серверы (кроме CN)"
-    : "All global servers (excluding CN)";
-}
-
-async function sendGenshinPromoTelegram(item, settings, lang) {
+async function sendPromoTelegram(item, settings, lang) {
   if (!isChannelEnabled(settings, "telegram")) return false;
-  const url = GENSHIN_PROMO_REDEEM_URL + encodeURIComponent(item.code);
-  const isRu = lang === "ru";
+  const gameName = getPromoGameName(item.game, lang);
   const rewards = formatPromoRewards(item.rewards, lang)
     .map(reward => "• " + escapePromoHtml(reward)).join("\n");
+  const isRu = lang === "ru";
   const text = [
-    isRu ? "🎁 Новый промокод Genshin Impact!" : "🎁 New Genshin Impact promo code!",
-    '✨ <a href="' + escapePromoHtml(url) + '">' + escapePromoHtml(item.code) + "</a>",
-    isRu ? "Нажми на код, чтобы перейти к активации." : "Tap the code to open the redemption page.",
+    isRu ? "🎁 Новый промокод!" : "🎁 New promo code!",
+    "🎮 " + escapePromoHtml(gameName),
+    "✨ <b>" + escapePromoHtml(item.code) + "</b>",
     "",
     isRu ? "🎁 Награды:" : "🎁 Rewards:",
-    rewards,
-    "",
-    (isRu ? "⏳ Срок действия: " : "⏳ Expires: ") + escapePromoHtml(getPromoExpiryLabel(item, lang)),
-    (isRu ? "🌍 Серверы: " : "🌍 Servers: ") + escapePromoHtml(getPromoServerLabel(item, lang))
+    rewards
   ].join("\n");
 
   try {
@@ -153,28 +80,24 @@ async function sendGenshinPromoTelegram(item, settings, lang) {
     const result = await response.json();
     return result?.ok === true;
   } catch (error) {
-    console.error("Telegram promo notification failed (network error).");
+    console.error("Promo notification failed for Telegram (network error).");
     return false;
   }
 }
 
-async function sendGenshinPromoDiscord(item, settings, lang) {
+async function sendPromoDiscord(item, settings, lang) {
   if (!isChannelEnabled(settings, "discord")) return false;
-  const url = GENSHIN_PROMO_REDEEM_URL + encodeURIComponent(item.code);
-  const isRu = lang === "ru";
+  const gameName = getPromoGameName(item.game, lang);
   const rewards = formatPromoRewards(item.rewards, lang)
     .map(reward => "• " + reward).join("\n");
+  const isRu = lang === "ru";
   const text = [
-    isRu ? "🎁 **НОВЫЙ ПРОМОКОД GENSHIN IMPACT**" : "🎁 **NEW GENSHIN IMPACT PROMO CODE**",
-    "✨ [" + item.code + "](" + url + ")",
+    isRu ? "🎁 **НОВЫЙ ПРОМОКОД**" : "🎁 **NEW PROMO CODE**",
+    "🎮 **" + gameName + "**",
+    "✨ **" + item.code + "**",
     "",
     isRu ? "🎁 **Награды**" : "🎁 **Rewards**",
-    rewards,
-    "",
-    (isRu ? "⏳ Срок действия: " : "⏳ Expires: ") + getPromoExpiryLabel(item, lang),
-    (isRu ? "🌍 Серверы: " : "🌍 Servers: ") + getPromoServerLabel(item, lang),
-    "",
-    isRu ? "Нажми на промокод для активации!" : "Click the promo code to redeem it!"
+    rewards
   ].join("\n");
 
   try {
@@ -185,32 +108,70 @@ async function sendGenshinPromoDiscord(item, settings, lang) {
     });
     return response.ok;
   } catch (error) {
-    console.error("Discord promo notification failed (network error).");
+    console.error("Promo notification failed for Discord (network error).");
     return false;
   }
 }
 
-async function deliverPendingGenshinPromoNotifications(settings, lang) {
-  const stored = await chrome.storage.local.get({ [PENDING_CODES_KEY]: [] });
-  const pending = Array.isArray(stored[PENDING_CODES_KEY])
-    ? stored[PENDING_CODES_KEY] : [];
+async function deliverPendingPromoNotifications(settings, lang) {
+  const stored = await chrome.storage.local.get({
+    [PENDING_PROMO_NOTIFICATIONS_KEY]: []
+  });
+  const pending = Array.isArray(stored[PENDING_PROMO_NOTIFICATIONS_KEY])
+    ? stored[PENDING_PROMO_NOTIFICATIONS_KEY] : [];
   const remaining = [];
 
   for (const item of pending) {
     if (item.telegramPending) {
       if (!isChannelEnabled(settings, "telegram")) item.telegramPending = false;
-      else if (await sendGenshinPromoTelegram(item, settings, lang)) item.telegramPending = false;
+      else if (await sendPromoTelegram(item, settings, lang)) item.telegramPending = false;
     }
     if (item.discordPending) {
       if (!isChannelEnabled(settings, "discord")) item.discordPending = false;
-      else if (await sendGenshinPromoDiscord(item, settings, lang)) item.discordPending = false;
+      else if (await sendPromoDiscord(item, settings, lang)) item.discordPending = false;
     }
     if (item.telegramPending || item.discordPending) remaining.push(item);
   }
-  await chrome.storage.local.set({ [PENDING_CODES_KEY]: remaining });
+  await chrome.storage.local.set({
+    [PENDING_PROMO_NOTIFICATIONS_KEY]: remaining
+  });
 }
 
-async function checkGenshinPromoCodes() {
+// Preserve the existing Genshin history and retry queue when upgrading
+// from the previous single-game tracker to the multi-game storage format.
+async function migrateLegacyGenshinPromoData(stored) {
+  const knownByGame = stored[KNOWN_PROMO_CODES_KEY] &&
+    typeof stored[KNOWN_PROMO_CODES_KEY] === "object" &&
+    !Array.isArray(stored[KNOWN_PROMO_CODES_KEY])
+    ? { ...stored[KNOWN_PROMO_CODES_KEY] } : {};
+
+  if (!Array.isArray(knownByGame.genshin) &&
+      Array.isArray(stored[LEGACY_GENSHIN_KNOWN_CODES_KEY])) {
+    knownByGame.genshin = stored[LEGACY_GENSHIN_KNOWN_CODES_KEY];
+  }
+
+  const pending = Array.isArray(stored[PENDING_PROMO_NOTIFICATIONS_KEY])
+    ? [...stored[PENDING_PROMO_NOTIFICATIONS_KEY]] : [];
+  const legacyPending = Array.isArray(stored[LEGACY_GENSHIN_PENDING_CODES_KEY])
+    ? stored[LEGACY_GENSHIN_PENDING_CODES_KEY] : [];
+
+  for (const item of legacyPending) {
+    if (!pending.some(existing =>
+      existing.game === "genshin" && existing.code === item.code
+    )) {
+      pending.push({ ...item, game: "genshin" });
+    }
+  }
+
+  await chrome.storage.local.set({
+    [KNOWN_PROMO_CODES_KEY]: knownByGame,
+    [PENDING_PROMO_NOTIFICATIONS_KEY]: pending
+  });
+
+  return { knownByGame, pending };
+}
+
+async function checkPromoCodes() {
   if (isPromoCheckRunning) return;
   isPromoCheckRunning = true;
 
@@ -225,63 +186,79 @@ async function checkGenshinPromoCodes() {
       discordEnabled: null
     });
 
-    // Do not request the Wiki if Genshin is not selected.
-    if (!Array.isArray(settings.games) || !settings.games.includes("genshin")) return;
-
-    const wikitext = await fetchGenshinPromoWikiText();
-    const activeCodes = getActiveGenshinPromoCodes(
-      parseGenshinPromoRows(extractGenshinPromoRows(wikitext))
-    );
+    const selectedGames = Array.isArray(settings.games)
+      ? settings.games.filter(game => PROMO_GAME_CONFIG[game]) : [];
+    if (!selectedGames.length) return;
 
     const stored = await chrome.storage.local.get({
-      [KNOWN_CODES_KEY]: null,
-      [PENDING_CODES_KEY]: []
+      [KNOWN_PROMO_CODES_KEY]: null,
+      [PENDING_PROMO_NOTIFICATIONS_KEY]: [],
+      [LEGACY_GENSHIN_KNOWN_CODES_KEY]: null,
+      [LEGACY_GENSHIN_PENDING_CODES_KEY]: []
     });
-    const knownCodes = stored[KNOWN_CODES_KEY];
-    const isFirstRun = knownCodes === null || knownCodes === undefined;
-    const known = new Set(Array.isArray(knownCodes) ? knownCodes : []);
+    const { knownByGame, pending } = await migrateLegacyGenshinPromoData(stored);
+    const updatedKnown = { ...knownByGame };
+    const updatedPending = [...pending];
 
-    if (isFirstRun) {
-      // First run creates a baseline and intentionally sends no notifications.
-      await chrome.storage.local.set({
-        [KNOWN_CODES_KEY]: [...new Set(activeCodes.map(item => item.code))]
-      });
-      console.log(`Genshin promo tracker initialized with ${activeCodes.length} active code(s).`);
-    } else {
-      const newCodes = activeCodes.filter(item => !known.has(item.code));
-      const pending = Array.isArray(stored[PENDING_CODES_KEY])
-        ? stored[PENDING_CODES_KEY] : [];
-      const telegramEnabled = isChannelEnabled(settings, "telegram");
-      const discordEnabled = isChannelEnabled(settings, "discord");
-      const newPending = newCodes
-        .filter(() => telegramEnabled || discordEnabled)
-        .map(item => ({
-          ...item,
-          telegramPending: telegramEnabled,
-          discordPending: discordEnabled
-        }));
+    for (const game of selectedGames) {
+      try {
+        const codes = await fetchHoyoCodes(game);
+        const knownCodes = updatedKnown[game];
+        const isFirstRun = !Array.isArray(knownCodes);
+        const known = new Set(Array.isArray(knownCodes) ? knownCodes : []);
 
-      // Save discovery and the delivery queue before attempting network sends.
-      await chrome.storage.local.set({
-        [KNOWN_CODES_KEY]: [...new Set([...known, ...activeCodes.map(item => item.code)])],
-        [PENDING_CODES_KEY]: [...pending, ...newPending]
-      });
-      if (newCodes.length) {
-        console.log(`Found ${newCodes.length} new Genshin promo code(s).`);
+        if (isFirstRun) {
+          // First check creates a baseline and intentionally sends no notifications.
+          updatedKnown[game] = [...new Set(codes.map(item => item.code))];
+          console.log(`${getPromoGameName(game, lang)} promo tracker initialized with ${codes.length} code(s).`);
+          continue;
+        }
+
+        const newCodes = codes.filter(item => !known.has(item.code));
+        updatedKnown[game] = [...new Set([...known, ...codes.map(item => item.code)])];
+
+        const telegramEnabled = isChannelEnabled(settings, "telegram");
+        const discordEnabled = isChannelEnabled(settings, "discord");
+        for (const item of newCodes) {
+          const alreadyQueued = updatedPending.some(existing =>
+            existing.game === game && existing.code === item.code
+          );
+          if (!alreadyQueued && (telegramEnabled || discordEnabled)) {
+            updatedPending.push({
+              ...item,
+              game,
+              telegramPending: telegramEnabled,
+              discordPending: discordEnabled
+            });
+          }
+        }
+
+        if (newCodes.length) {
+          console.log(`Found ${newCodes.length} new ${getPromoGameName(game, lang)} promo code(s).`);
+        }
+      } catch (error) {
+        // One game's API failure must not block checks for the other games.
+        console.error(`${getPromoGameName(game, lang)} promo-code check failed:`, error);
       }
     }
 
-    await deliverPendingGenshinPromoNotifications(settings, lang);
+    // Persist discovery and delivery queue before attempting network sends.
+    await chrome.storage.local.set({
+      [KNOWN_PROMO_CODES_KEY]: updatedKnown,
+      [PENDING_PROMO_NOTIFICATIONS_KEY]: updatedPending
+    });
+
+    await deliverPendingPromoNotifications(settings, lang);
   } catch (error) {
-    console.error("Genshin promo-code check failed:", error);
+    console.error("Promo-code check failed:", error);
   } finally {
     isPromoCheckRunning = false;
   }
 }
 
 // Separate listeners keep promo checks out of the retryCheckin/manual Check-In path.
-chrome.runtime.onInstalled.addListener(() => checkGenshinPromoCodes());
-chrome.runtime.onStartup.addListener(() => checkGenshinPromoCodes());
+chrome.runtime.onInstalled.addListener(() => checkPromoCodes());
+chrome.runtime.onStartup.addListener(() => checkPromoCodes());
 chrome.alarms.onAlarm.addListener(alarm => {
-  if (alarm.name === "hourlyTick") checkGenshinPromoCodes();
+  if (alarm.name === "hourlyTick") checkPromoCodes();
 });
