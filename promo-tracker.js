@@ -15,6 +15,10 @@ const LEGACY_GENSHIN_KNOWN_CODES_KEY = "knownGenshinPromoCodes";
 const LEGACY_GENSHIN_PENDING_CODES_KEY = "pendingGenshinPromoNotifications";
 let isPromoCheckRunning = false;
 
+function normalizePromoCode(code) {
+  return String(code).trim().toUpperCase();
+}
+
 function escapePromoHtml(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -205,17 +209,17 @@ async function checkPromoCodes() {
         const codes = await fetchHoyoCodes(game);
         const knownCodes = updatedKnown[game];
         const isFirstRun = !Array.isArray(knownCodes);
-        const known = new Set(Array.isArray(knownCodes) ? knownCodes : []);
+        const known = new Set(Array.isArray(knownCodes) ? knownCodes.map(normalizePromoCode) : []);
 
         if (isFirstRun) {
           // First check creates a baseline and intentionally sends no notifications.
-          updatedKnown[game] = [...new Set(codes.map(item => item.code))];
+          updatedKnown[game] = [...new Set(codes.map(item => normalizePromoCode(item.code)))];
           console.log(`${getPromoGameName(game, lang)} promo tracker initialized with ${codes.length} code(s).`);
           continue;
         }
 
-        const newCodes = codes.filter(item => !known.has(item.code));
-        updatedKnown[game] = [...new Set([...known, ...codes.map(item => item.code)])];
+        const newCodes = codes.filter(item => !known.has(normalizePromoCode(item.code)));
+        updatedKnown[game] = [...new Set([...known, ...codes.map(item => normalizePromoCode(item.code))])];
 
         const telegramEnabled = isChannelEnabled(settings, "telegram");
         const discordEnabled = isChannelEnabled(settings, "discord");
