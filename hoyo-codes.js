@@ -11,7 +11,7 @@ const HOYO_CODES_GAMES = {
 };
 
 // Fetches the public code list for one supported game.
-// The API returns an array of { id, code, status, game, rewards } records.
+// The API returns { codes: [...], game: "..." }.
 async function fetchHoyoCodes(gameKey) {
   const apiGame = HOYO_CODES_GAMES[gameKey];
   if (!apiGame) {
@@ -22,11 +22,15 @@ async function fetchHoyoCodes(gameKey) {
     `${HOYO_CODES_API}?game=${encodeURIComponent(apiGame)}`
   );
 
-  if (!Array.isArray(data)) {
+  if (
+    !data ||
+    data.game !== apiGame ||
+    !Array.isArray(data.codes)
+  ) {
     throw new Error(`Hoyo Codes returned an unexpected response for ${gameKey}`);
   }
 
-  return data
+  return data.codes
     .filter(item =>
       item &&
       item.status === "OK" &&
