@@ -82,7 +82,7 @@ function getPromoCodeRedeemUrl(game, code) {
 }
 
 function escapePromoMarkdownLinkText(value) {
-  return String(value).replace(/\\/g, "\\\\").replace(/\[/g, "\\\\[").replace(/\]/g, "\\\\]");
+  return String(value).replace(/\\/g, "\\\\").replace(/\[/g, "\\[").replace(/\]/g, "\\]");
 }
 
 async function sendPromoTelegram(item, settings, lang) {
