@@ -46,7 +46,7 @@ function splitPromoRewardItems(value) {
 function formatPromoRewards(value, lang) {
   const locale = lang === "ru" ? "ru-RU" : "en-US";
   return splitPromoRewardItems(value).map(reward => {
-    const formatted = reward.replace(/[×*]\s*([\d,]+)/, (_, amount) =>
+    const formatted = reward.replace(/\s*[×*]\s*([\d,]+)/, (_, amount) =>
       " × " + Number(amount.replace(/,/g, "")).toLocaleString(locale)
     );
     const name = reward.toLowerCase();
