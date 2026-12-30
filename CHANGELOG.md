@@ -2,6 +2,26 @@
 
 All notable changes to HoYoLAB Auto Check-In are documented here.
 
+## [2.8.0] - 2026-12-30
+
+### Added
+- Promo-code tracking for **Honkai Impact 3rd**.
+- Gachafeed as the promo-code data source for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Petit Planet, and Honkai Impact 3rd.
+
+### Improved
+- Added a one-time, per-game silent migration that merges Gachafeed's active codes with existing local history without notifying about old codes.
+- Preserved existing pending notification retries during source migration.
+- Updated reward parsing for Gachafeed's comma-separated reward format and optional reward data.
+- Added a 15-second timeout and response validation for Gachafeed requests.
+
+### Изменено
+- Источник промокодов для Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Petit Planet и Honkai Impact 3rd заменён на Gachafeed.
+- Добавлено отслеживание промокодов для Honkai Impact 3rd.
+- Добавлена однократная тихая синхронизация истории отдельно для каждой игры без уведомлений о старых кодах.
+- Существующая очередь ожидающих уведомлений сохраняется при смене источника.
+- Обновлена обработка наград Gachafeed, включая необязательные данные и разделение списка наград.
+- Добавлены таймаут в 15 секунд и проверка структуры ответов Gachafeed.
+
 ## [2.5.1] - 2026-12-26
 
 ### Fixed
