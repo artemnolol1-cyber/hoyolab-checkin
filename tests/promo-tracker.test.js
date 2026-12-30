@@ -204,6 +204,7 @@ test("promo-code redemption URLs are defined for games with official web redempt
     "https://planet.hoyoverse.com/en-us/redeem?code=TEST_CODE"
   );
   assert.equal(context.getPromoCodeRedeemUrl("hi3", "TEST_CODE"), null);
+  assert.equal(context.escapePromoMarkdownLinkText("CODE[1]"), "CODE\\[1\\]");
 });
 
 test("Telegram and Discord notifications make supported promo codes clickable", async () => {
