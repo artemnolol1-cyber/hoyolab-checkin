@@ -7,7 +7,7 @@
 
 **English** | [Русский](README.ru.md)
 
-A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**, **Petit Planet**, **Tears of Themis**), sends reminders when your resin/stamina is almost full or your dailies are not done, and tracks new promo codes for four games.
+A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**, **Petit Planet**, **Tears of Themis**), sends reminders when your resin/stamina is almost full or your dailies are not done, and tracks new promo codes for five games.
 
 ## Screenshots
 
@@ -65,15 +65,15 @@ The extension supports two types of notifications:
 - New check-in errors.
 - Resin or energy is almost full.
 - Daily tasks have not been completed.
-- New promo codes for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, and Petit Planet, including the game name, code, and listed rewards.
+- New promo codes for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Petit Planet, and Honkai Impact 3rd, including the game name, code, and listed rewards.
 
 Configure either service or both. Telegram requires a Bot Token and Chat ID; Discord requires a Webhook URL. The two services work independently. Resin/energy and daily task reminders, as well as promo-code alerts, are sent to the enabled messaging services, not as browser notifications.
 
 ### Promo code tracking
 
-The extension checks the [Hoyo Codes API](https://github.com/seriaati/hoyo-codes) for active promo codes for **Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, and **Petit Planet**. Checks run when the extension is installed or the browser starts, and then alongside the regular hourly check. The first successful check with a non-empty result creates a baseline silently; only codes discovered later trigger notifications. New-code alerts are sent through the enabled Telegram and/or Discord services and include the game, code, and rewards listed by the API. Delivery to each service is retried independently if needed.
+The extension checks [Gachafeed](https://gachafeed.moe/) for active promo codes for **Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Petit Planet**, and **Honkai Impact 3rd**. Checks run when the extension is installed or the browser starts, and then alongside the regular hourly check. After the update, the first successful response for each game silently merges Gachafeed's active codes with the existing local history; it does not generate notifications for previously known codes. Existing pending notifications are preserved. Only codes discovered on later checks trigger new alerts. Notifications include the game, code, and rewards when provided by Gachafeed. Delivery to each enabled service is retried independently if needed.
 
-Promo-code tracking currently supports these four games; daily check-ins support all six games listed above. The tracker relies on a third-party API, and code availability may vary by server or region.
+Promo-code tracking currently supports these five games; daily check-ins support all six games listed above. Tears of Themis remains available for daily check-ins but is not currently supported by the promo-code tracker. The tracker relies on a third-party data source, and code availability may vary by server or region.
 
 ## How it works
 * **Daily check-in:** the extension uses the login session of your browser (no need to copy cookies) and checks for rewards when the browser starts and then every hour. If the check fails because of the network (for example, your VPN or proxy is not up yet right after the PC starts), it retries after 5 minutes (up to 6 times in a row) and then goes back to the hourly schedule.
@@ -99,7 +99,7 @@ Replace the files in the folder with the new version, open `chrome://extensions/
 * **Unofficial project.** The author is not affiliated with HoYoverse / miHoYo / COGNOSPHERE. Game names belong to their owners.
 * **Account risk.** Automating actions may violate HoYoverse's rules. The extension sends the same requests as the check-in button on the website, but nobody can give guarantees. Use it at your own risk; the author takes no responsibility.
 * **What is sent where.** HoYoLAB cookies are read from your browser and used only for requests to `hoyolab.com`. The Telegram bot token, chat ID, and Discord webhook URL are stored locally in your browser (`chrome.storage`) and used only to send messages to their respective services (`api.telegram.org` and `discord.com`). These values are not encrypted, so protect your browser profile and do not share diagnostic exports containing extension storage. No data is sent to the extension author. The extension sends requests to HoYoverse services for check-ins and game data; when messaging notifications are enabled, notification messages are sent to the enabled Telegram and/or Discord service. You can verify this in the source code, which is small.
-* **Unofficial API.** HoYoLAB may change its endpoints or parameters. Then the extension will stop working until it is updated.
+* **Unofficial APIs.** HoYoLAB may change its endpoints or parameters. Gachafeed may also change its public data format or availability. Either change may temporarily affect the related features until the extension is updated.
 * **Install only from this repository.** The extension has access to cookies, so do not install copies or forks from untrusted sources.
 
 ## License
