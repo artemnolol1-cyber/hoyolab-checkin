@@ -184,6 +184,88 @@ test("Gachafeed reward strings preserve thousands separators and legacy reward s
   assert.deepEqual(Array.from(context.formatPromoRewards("", "en")), []);
 });
 
+test("promo-code redemption URLs are defined for games with official web redemption pages", () => {
+  const { context } = loadTracker({ games: [], fetchCodes: async () => [] });
+
+  assert.equal(
+    context.getPromoCodeRedeemUrl("genshin", "TEST CODE&1"),
+    "https://genshin.hoyoverse.com/en/gift?code=TEST%20CODE%261"
+  );
+  assert.equal(
+    context.getPromoCodeRedeemUrl("hsr", "TEST_CODE"),
+    "https://hsr.hoyoverse.com/gift?code=TEST_CODE"
+  );
+  assert.equal(
+    context.getPromoCodeRedeemUrl("zzz", "TEST_CODE"),
+    "https://zenless.hoyoverse.com/redemption?code=TEST_CODE"
+  );
+  assert.equal(
+    context.getPromoCodeRedeemUrl("petit", "TEST_CODE"),
+    "https://planet.hoyoverse.com/en-us/redeem?code=TEST_CODE"
+  );
+  assert.equal(context.getPromoCodeRedeemUrl("hi3", "TEST_CODE"), null);
+});
+
+test("Telegram and Discord notifications make supported promo codes clickable", async () => {
+  const sentRequests = [];
+  const { context } = loadTracker({
+    games: [],
+    channelsEnabled: true,
+    fetchCodes: async () => []
+  });
+  context.fetch = async (url, options) => {
+    sentRequests.push({ url, body: JSON.parse(options.body) });
+    return { ok: true, json: async () => ({ ok: true }) };
+  };
+
+  const item = { game: "genshin", code: "TEST CODE&1", rewards: "Primogem ×1" };
+  const settings = {
+    tgToken: "test-token",
+    tgChatId: "test-chat",
+    tgEnabled: true,
+    discordWebhookUrl: "https://discord.com/api/webhooks/test",
+    discordEnabled: true
+  };
+
+  assert.equal(await context.sendPromoTelegram(item, settings, "en"), true);
+  assert.equal(await context.sendPromoDiscord(item, settings, "en"), true);
+
+  assert.match(
+    sentRequests[0].body.text,
+    /<a href="https:\/\/genshin\.hoyoverse\.com\/en\/gift\?code=TEST%20CODE%261">TEST CODE&amp;1<\/a>/
+  );
+  assert.match(
+    sentRequests[1].body.content,
+    /\[TEST CODE&1\]\(https:\/\/genshin\.hoyoverse\.com\/en\/gift\?code=TEST%20CODE%261\)/
+  );
+});
+
+test("HI3 promo codes stay bold plain text because no official web redemption URL is configured", async () => {
+  const sentRequests = [];
+  const { context } = loadTracker({
+    games: [],
+    channelsEnabled: true,
+    fetchCodes: async () => []
+  });
+  context.fetch = async (url, options) => {
+    sentRequests.push(JSON.parse(options.body));
+    return { ok: true, json: async () => ({ ok: true }) };
+  };
+
+  const item = { game: "hi3", code: "HI3_TEST_CODE", rewards: "" };
+  const settings = {
+    tgToken: "test-token", tgChatId: "test-chat", tgEnabled: true,
+    discordWebhookUrl: "https://discord.com/api/webhooks/test", discordEnabled: true
+  };
+
+  assert.equal(await context.sendPromoTelegram(item, settings, "en"), true);
+  assert.equal(await context.sendPromoDiscord(item, settings, "en"), true);
+  assert.match(sentRequests[0].text, /<b>HI3_TEST_CODE<\/b>/);
+  assert.doesNotMatch(sentRequests[0].text, /<a href=/);
+  assert.match(sentRequests[1].content, /\*\*HI3_TEST_CODE\*\*/);
+  assert.doesNotMatch(sentRequests[1].content, /\]\(https?:/);
+});
+
 test("Telegram notification omits the rewards section when rewards are unavailable", async () => {
   let sentText = "";
   const { context } = loadTracker({
