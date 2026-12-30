@@ -29,6 +29,7 @@ jobs:
           node --check i18n.js
           node --check md5.js
           node --check popup.js
+          node --test tests/*.test.js
 
       - name: Validate manifest.json
         run: |
