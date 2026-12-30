@@ -16,7 +16,6 @@
     "https://*.hoyolab.com/*",
     "https://api.telegram.org/*",
     "https://discord.com/*",
-    "https://genshin-impact.fandom.com/*",
     "https://hoyo-codes.seria.moe/*"
   ],
   "background": {
