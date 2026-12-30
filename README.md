@@ -7,7 +7,7 @@
 
 **English** | [Русский](README.ru.md)
 
-A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**, **Petit Planet**, **Tears of Themis**) and sends reminders when your resin/stamina is almost full or your dailies are not done.
+A browser extension that automatically collects the daily HoYoLAB check-in rewards for HoYoverse games (**Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, **Honkai Impact 3rd**, **Petit Planet**, **Tears of Themis**), sends reminders when your resin/stamina is almost full or your dailies are not done, and tracks new promo codes for four games.
 
 ## Screenshots
 
@@ -65,8 +65,15 @@ The extension supports two types of notifications:
 - New check-in errors.
 - Resin or energy is almost full.
 - Daily tasks have not been completed.
+- New promo codes for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, and Petit Planet, including the game name, code, and listed rewards.
 
-Configure either service or both. Telegram requires a Bot Token and Chat ID; Discord requires a Webhook URL. The two services work independently. Resin/energy and daily task reminders are sent to the enabled messaging services, not as browser notifications.
+Configure either service or both. Telegram requires a Bot Token and Chat ID; Discord requires a Webhook URL. The two services work independently. Resin/energy and daily task reminders, as well as promo-code alerts, are sent to the enabled messaging services, not as browser notifications.
+
+### Promo code tracking
+
+The extension checks the [Hoyo Codes API](https://github.com/seriaati/hoyo-codes) for active promo codes for **Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, and **Petit Planet**. Checks run when the extension is installed or the browser starts, and then alongside the regular hourly check. The first successful check with a non-empty result creates a baseline silently; only codes discovered later trigger notifications. New-code alerts are sent through the enabled Telegram and/or Discord services and include the game, code, and rewards listed by the API. Delivery to each service is retried independently if needed.
+
+Promo-code tracking currently supports these four games; daily check-ins support all six games listed above. The tracker relies on a third-party API, and code availability may vary by server or region.
 
 ## How it works
 * **Daily check-in:** the extension uses the login session of your browser (no need to copy cookies) and checks for rewards when the browser starts and then every hour. If the check fails because of the network (for example, your VPN or proxy is not up yet right after the PC starts), it retries after 5 minutes (up to 6 times in a row) and then goes back to the hourly schedule.
