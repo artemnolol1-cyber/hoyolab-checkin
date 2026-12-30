@@ -250,7 +250,7 @@ async function checkPromoCodes() {
         if (needsGachafeedBaseline) {
           // An empty response without any previous history is not a trustworthy
           // baseline. Retry later rather than silently initializing from it.
-          if (!codes.length && !Array.isArray(knownCodes)) {
+          if (!codes.length) {
             console.warn(`${getPromoGameName(game, lang)} returned no promo codes; Gachafeed baseline initialization skipped.`);
             continue;
           }
