@@ -25,6 +25,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check background.js
+          node --check hoyo-codes.js
           node --check i18n.js
           node --check md5.js
           node --check popup.js
