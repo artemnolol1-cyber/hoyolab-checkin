@@ -1,25 +1,28 @@
-// Hoyo Codes API integration.
+// Gachafeed API integration.
 // Fetching and normalization are kept separate from notification delivery.
 
-const HOYO_CODES_API = "https://hoyo-codes.seria.moe/codes";
+const GACHAFEED_API = "https://gachafeed.moe/api/codes";
+const GACHAFEED_TIMEOUT_MS = 15000;
 
-const HOYO_CODES_GAMES = {
+const GACHAFEED_GAMES = {
   genshin: "genshin",
-  hsr: "hkrpg",
-  zzz: "nap",
-  petit: "hyg"
+  hsr: "hsr",
+  zzz: "zzz",
+  petit: "petitplanet",
+  hi3: "hi3"
 };
 
 // Fetches the public code list for one supported game.
-// The API returns { codes: [...], game: "..." }.
-async function fetchHoyoCodes(gameKey) {
-  const apiGame = HOYO_CODES_GAMES[gameKey];
+// The API returns { game: "<slug>", codes: [...] }.
+async function fetchGachafeedCodes(gameKey) {
+  const apiGame = GACHAFEED_GAMES[gameKey];
   if (!apiGame) {
-    throw new Error(`Unsupported Hoyo Codes game: ${gameKey}`);
+    throw new Error(`Unsupported Gachafeed game: ${gameKey}`);
   }
 
   const data = await fetchJson(
-    `${HOYO_CODES_API}?game=${encodeURIComponent(apiGame)}`
+    `${GACHAFEED_API}/${encodeURIComponent(apiGame)}`,
+    { signal: AbortSignal.timeout(GACHAFEED_TIMEOUT_MS) }
   );
 
   if (
@@ -27,20 +30,24 @@ async function fetchHoyoCodes(gameKey) {
     data.game !== apiGame ||
     !Array.isArray(data.codes)
   ) {
-    throw new Error(`Hoyo Codes returned an unexpected response for ${gameKey}`);
+    throw new Error(`Gachafeed returned an unexpected response for ${gameKey}`);
   }
 
   return data.codes
     .filter(item =>
       item &&
-      item.status === "OK" &&
+      item.status === "active" &&
       typeof item.code === "string" &&
       item.code.trim()
     )
     .map(item => ({
       code: item.code.trim(),
       rewards: typeof item.rewards === "string" ? item.rewards.trim() : "",
-      sourceId: item.id ?? null,
-      sourceGame: typeof item.game === "string" ? item.game : apiGame
+      expiresAt: typeof item.expiresAt === "string" ? item.expiresAt : null,
+      firstSeenAt: typeof item.firstSeenAt === "string" ? item.firstSeenAt : null,
+      lastSeenAt: typeof item.lastSeenAt === "string" ? item.lastSeenAt : null,
+      sources: Array.isArray(item.sources) ? item.sources : [],
+      reports: Number.isFinite(item.reports) ? item.reports : 0,
+      rewardsFromImage: item.rewardsFromImage === true
     }));
 }
