@@ -117,7 +117,7 @@ async function sendPromoDiscord(item, settings, lang) {
   }
 }
 
-async function deliverPendingPromoNotifications(settings, lang) {
+async function deliverPendingPromoNotifications(settings, lang, selectedGames = Object.keys(PROMO_GAME_CONFIG)) {
   const stored = await chrome.storage.local.get({
     [PENDING_PROMO_NOTIFICATIONS_KEY]: []
   });
@@ -126,6 +126,13 @@ async function deliverPendingPromoNotifications(settings, lang) {
   const remaining = [];
 
   for (const item of pending) {
+    // Keep retries for games that are currently disabled; do not deliver them
+    // until the user enables that game again.
+    if (!selectedGames.includes(item.game)) {
+      remaining.push(item);
+      continue;
+    }
+
     if (item.telegramPending) {
       if (!isChannelEnabled(settings, "telegram")) item.telegramPending = false;
       else if (await sendPromoTelegram(item, settings, lang)) item.telegramPending = false;
@@ -212,6 +219,13 @@ async function checkPromoCodes() {
         const known = new Set(Array.isArray(knownCodes) ? knownCodes.map(normalizePromoCode) : []);
 
         if (isFirstRun) {
+          // An empty first response is not a trustworthy baseline. Leave this
+          // game uninitialized so a later successful response can establish it.
+          if (!codes.length) {
+            console.warn(`${getPromoGameName(game, lang)} returned no promo codes; baseline initialization skipped.`);
+            continue;
+          }
+
           // First check creates a baseline and intentionally sends no notifications.
           updatedKnown[game] = [...new Set(codes.map(item => normalizePromoCode(item.code)))];
           console.log(`${getPromoGameName(game, lang)} promo tracker initialized with ${codes.length} code(s).`);
@@ -252,7 +266,7 @@ async function checkPromoCodes() {
       [PENDING_PROMO_NOTIFICATIONS_KEY]: updatedPending
     });
 
-    await deliverPendingPromoNotifications(settings, lang);
+    await deliverPendingPromoNotifications(settings, lang, selectedGames);
   } catch (error) {
     console.error("Promo-code check failed:", error);
   } finally {
